@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 2 of 6, the living population.** A small British town of 29 homes, a shop, cafe, pub, surgery, police station, school, warehouse and park, with 105 residents who run their own lives.
+**Status: phase 3 of 6, the outbreak.** A small British town of 29 homes, a shop, cafe, pub, surgery, police station, school, warehouse and park, with 105 residents who run their own lives.
 
 ## Run it
 
@@ -37,7 +37,18 @@ Everything below comes from the simulation. No person has a script.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
 
-**Not built yet:** infection, injury from attack and death (phase 3); survival, settlements and trade (phase 4); the full event journal and statistics (phase 5). Births, ageing, money and crime are not simulated. "Day 23" is still a hand-placed preview with its own zombies, not the result of an outbreak in your town.
+**Not built yet:** long-term survival, starvation, settlements and trade (phase 4); the full event journal and statistics (phase 5). Births, ageing, money and crime are not simulated.
+
+## The outbreak
+
+One random adult resident is bitten within the first few days. Every later case comes from someone being bitten or scratched, except that if the town contains it early, another resident may be bitten later.
+
+- **Infection:** a bad bite takes 2 to 6 hours, a limb bite 8 to 24, and a scratch may not infect. Age and illness shorten it. Some people hide the bite.
+- **Fighting back:** depends on personality, weapon, health and who the attacker used to be. People freeze, run, fight, rescue others or shut the door on them.
+- **The town:** 999 calls, police, news, panic buying, looting, boarding up, car escapes and crashes, an evacuation bus, power and water failure, and a temporary army checkpoint. These respond to what has happened so far.
+- **Under-16s** are never attacked or infected. They hide, get taken in, or are evacuated by bus.
+
+Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints one.
 
 ## Layout
 
@@ -48,7 +59,7 @@ Everything below comes from the simulation. No person has a script.
     js/sim.js          decisions, needs, conversations, relationships, saving
     js/nav.js          pathfinding and walking
     js/traffic.js      cars and the bus
-    js/undead.js       the Day 23 preview
+    js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/sound.js        positional sound: what you hear depends on where the camera is
     js/synth.js        generates every sound effect from scratch (no recordings)
     js/lighting.js     lamps, daylight indoors, sun shadows
