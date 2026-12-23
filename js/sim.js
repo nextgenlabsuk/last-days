@@ -7,15 +7,15 @@ const KEEP = ['id', 'body', 'first', 'last', 'name', 'sex', 'age', 'eth', 'home'
 class Person extends Body { constructor(d) { super('c' + d.body, d.x ?? 0, d.y ?? 0, d.f ?? 0, 90); Object.assign(this, d, { state: 'idle', act: null, next: [], chat: 0, cool: 0, nextCheck: 0, doing: 'Waking up' }); this.ox ??= ((d.id * 37) % 11 / 11 - .5) * .36; this.oy ??= ((d.id * 53) % 13 / 13 - .5) * .36; } }
 const poss = p => p.sex === 'm' ? 'his' : 'her';
 export class Sim {
-  constructor(world, saved) {
-    this.w = world; this.nav = new Nav(world); this.r = rng(saved?.seed ?? 20261005); this.rain = false; this.log = saved?.log || []; this.zeds = [];
+  constructor(world, saved, seed) {
+    this.w = world; this.nav = new Nav(world); this.seed = saved?.seed ?? seed ?? 20261005; this.r = rng(this.seed); this.rain = false; this.log = saved?.log || []; this.zeds = [];
     if (saved) { this.min = saved.min; this.homes = saved.homes; this.P = saved.P.map(d => new Person(d)); this.r.set(saved.rs); }
     else { this.min = 5 * 60 + 20; this.P = populate(world, this.r).map(d => new Person(d)); this.homes = world.homes.map((h, i) => { const n = this.P.filter(p => p.home === i).length; return { food: n * (2 + Math.floor(this.r() * 5)), meal: 0, n }; }); for (const p of this.P) { p.needs.tired = .3; const b = this.spotOf(p.bed) || world.places[world.homes[p.home].place].spots.find(s => s.kind === 'relax'); p.x = b.ax; p.y = b.ay; p.f = b.f; } }
     this.by = world.spots.map(() => -1); for (const p of this.P) p.z = p.f * FH; this.traffic = new Traffic(this); for (const p of this.P) if (p.off?.car) { const c = this.traffic.own[world.homes[p.home].car]; c.gone = true; }
     if (!saved) { for (const p of this.P) { const b = this.spotOf(p.bed); if (b) { this.take(p, b); this.settle(p, { k: 'sleep', spot: b, min: 20, doing: 'Asleep' }); } } this.advance(100 * 60 / CLOCK, .3); this.log.length = 0; }
   }
   get hour() { return this.min / 60 % 24; } get day() { return Math.floor(this.min / 1440); } get dow() { return this.day % 7; }
-  save() { return { v: 2, min: this.min, homes: this.homes, log: this.log.slice(-160), rs: this.r.get(), P: this.P.map(p => { const o = {}; for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; if (p.spot && !p.off) { const c = this.nav.pt(this.nav.near(this.w.cell(p.spot.ax, p.spot.ay, p.spot.f), p.spot.ax, p.spot.ay)); if (p.state === 'act') { o.x = c.x; o.y = c.y; o.f = c.f; } } if (p.stair) { o.x = p.stair.x0; o.y = p.stair.y0; o.f = p.stair.f0; } o.x = +o.x.toFixed(2); o.y = +o.y.toFixed(2); return o; }) }; }
+  save() { return { v: 2, seed: this.seed, min: this.min, homes: this.homes, log: this.log.slice(-160), rs: this.r.get(), P: this.P.map(p => { const o = {}; for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; if (p.spot && !p.off) { const c = this.nav.pt(this.nav.near(this.w.cell(p.spot.ax, p.spot.ay, p.spot.f), p.spot.ax, p.spot.ay)); if (p.state === 'act') { o.x = c.x; o.y = c.y; o.f = c.f; } } if (p.stair) { o.x = p.stair.x0; o.y = p.stair.y0; o.f = p.stair.f0; } o.x = +o.x.toFixed(2); o.y = +o.y.toFixed(2); return o; }) }; }
   /* ---- small helpers */
   spotOf(i) { return i >= 0 ? this.w.spots[i] : null; } homePlace(p) { return this.w.homes[p.home].place; } at(p) { return this.nav.place(p.x, p.y); } inHome(p) { return !p.off && this.at(p) === this.homePlace(p); }
   isFree(s, p) { return s.i === undefined || this.by[s.i] < 0 || this.by[s.i] === p.id; } take(p, s) { this.release(p); p.spot = s; if (s.i !== undefined) this.by[s.i] = p.id; } release(p) { if (p.spot && p.spot.i !== undefined && this.by[p.spot.i] === p.id) this.by[p.spot.i] = -1; p.spot = null; }

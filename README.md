@@ -22,7 +22,7 @@ Needs a browser with WebGL 2. It also works on any static host.
 | Follow someone | Tap them | Click them, `Esc` to stop |
 | Pause | Pause button | Space |
 
-**Residents** (top left) finds anyone by name, job or address, and lists recent happenings. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and starting a new town are under More. The town saves itself in your browser.
+**Residents** (top left) finds anyone by name, job or address, and lists recent happenings. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and restarting are under More. **Back to day 1** resets the same people to the first Monday; **New people** generates a different population. The town saves itself in your browser.
 
 ## What is real
 
