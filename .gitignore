@@ -1,0 +1,5 @@
+node_modules/
+tools/bake/out/
+tools/bake/makehuman/
+__pycache__/
+.DS_Store

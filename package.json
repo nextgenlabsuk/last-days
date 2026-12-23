@@ -1,0 +1,9 @@
+{
+  "name": "last-days",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "check": "cd tools/bake && node check-world.mjs"
+  }
+}
