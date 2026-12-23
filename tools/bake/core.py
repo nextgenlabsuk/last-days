@@ -17,9 +17,9 @@ def srgb(h):
 _m={}
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear()
-def mat(col,kind='plain',col2=None,scale=1.0,amt=.25,paint=False,ao=.5,rot=0,img=None):
+def mat(col,kind='plain',col2=None,scale=1.0,amt=.25,paint=False,ao=.5,rot=0,img=None,mid=0):
     """Procedural emissive material: albedo * AO * hemispheric shade."""
-    key=(col,kind,col2,scale,amt,paint,ao,rot,img)
+    key=(col,kind,col2,scale,amt,paint,ao,rot,img,mid)
     if key in _m: return _m[key]
     m=bpy.data.materials.new('m%d'%len(_m)); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; L=nt.links; N.clear()
     def nd(t,**k):
@@ -81,7 +81,7 @@ def mat(col,kind='plain',col2=None,scale=1.0,amt=.25,paint=False,ao=.5,rot=0,img
     o1=nd('ShaderNodeOutputAOV',aov_name='nrm'); vm=nd('ShaderNodeVectorMath',operation='MULTIPLY_ADD'); vm.inputs[1].default_value=(.5,.5,.5); vm.inputs[2].default_value=(.5,.5,.5)
     L.new(geo.outputs['Normal'],vm.inputs[0]); L.new(vm.outputs[0],o1.inputs['Color'])
     o2=nd('ShaderNodeOutputAOV',aov_name='msk'); o2.inputs['Color'].default_value=(1 if paint else 0,)*3+(1,)
-    _m[key]=m; return m
+    m.pass_index=mid; _m[key]=m; return m
 
 class Item:
     """Accumulates mesh parts in GAME coordinates (y flipped on export)."""
@@ -162,7 +162,7 @@ def render(items,samples=32,W=4096,pad=4,tag='t'):
     cy=sc.cycles; cy.samples=samples; cy.use_adaptive_sampling=False; cy.use_denoising=False; cy.max_bounces=0; cy.device='CPU'; cy.pixel_filter_type='BOX'
     cy.filter_width=1.0; cy.transparent_max_bounces=2
     sc.view_settings.view_transform='Raw' if False else 'Standard'
-    vl=sc.view_layers[0]; vl.use_pass_z=True
+    vl=sc.view_layers[0]; vl.use_pass_z=True; vl.use_pass_material_index=True
     for n in('nrm','msk'):
         if n not in [a.name for a in vl.aovs]: a=vl.aovs.add(); a.name=n; a.type='COLOR'
     vl.update(); vl.update_render_passes()
@@ -180,18 +180,20 @@ def render(items,samples=32,W=4096,pad=4,tag='t'):
     rgb=np.dstack([g('Combined.'+c) for c in 'RGB']); al=g('Combined.A'); z=[c for c in ch if '.Depth.' in c or c.endswith('Depth.Z') or c.endswith('Depth.V')]
     z=ch[z[0]].pixels; nr=np.dstack([g('nrm.'+c) for c in 'RGB']); ms=g('msk.R')
     a1=np.maximum(al,1e-4)[...,None]; rgb=rgb/a1; nr=nr/a1*2-1; ms=ms/a1[...,0]
+    ik=[c for c in ch if 'ndex' in c]; mi=ch[ik[0]].pixels if ik else None
+    if mi is None: print('NO INDEX',list(ch))
     D=60-z; bad=(z>1e4)
     out=[]
     for r in recs:
         S=np.s_[r['sy']:r['sy']+r['h'],r['sx']:r['sx']+r['w']]
-        A=al[S]>=.5; c=rgb[S]; n=nr[S]; d=D[S].copy(); b=bad[S]
+        A=al[S]>=.5; c=rgb[S]; n=nr[S]; d=D[S].copy(); b=bad[S]; mm=mi[S].copy()
         if b.any() and A.any():
             import cv2
             _,lab=cv2.distanceTransformWithLabels((b).astype('uint8'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL)
-            ys,xs=np.nonzero(~b); lut=np.zeros(lab.max()+1,'f'); lut[lab[ys,xs]]=d[ys,xs]; d=lut[lab]
+            ys,xs=np.nonzero(~b); lut=np.zeros(lab.max()+1,'f'); lut[lab[ys,xs]]=d[ys,xs]; d=lut[lab]; lut[lab[ys,xs]]=mm[ys,xs]; mm=lut[lab]
         ln=np.maximum(np.linalg.norm(n,axis=2,keepdims=True),1e-4); n=n/ln
         nv=np.dstack([n@np.array(RIGHT),n@np.array(UP)])
-        out.append(dict(name=r['name'],a=A,rgb=np.clip(c,0,1),nv=nv,d=d,m=ms[S]>.5,ox=r['ox'],oy=r['oy'],meta=r['meta']))
+        out.append(dict(name=r['name'],a=A,rgb=np.clip(c,0,1),nv=nv,d=d,m=ms[S]>.5,mi=np.round(mm).astype('uint8'),ox=r['ox'],oy=r['oy'],meta=r['meta']))
     return out
 def enc(c): c=np.clip(c,0,1); return np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)
 def to8(sp,sharp=.35,normal=True):

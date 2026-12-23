@@ -174,19 +174,22 @@ class Person:
         s.L.append((V,W,F,m,None))
     def skinmesh(s,tone,lips='#8a4a42',hair='#2a1d14',beard=0,zombie=0,seed=0):
         V=s.V; F=[f for f,q in zip(BF,BG) if q in('body','helper-l-eye','helper-r-eye') and not s.cover[f].all()]
-        c=np.tile(np.array(srgb(tone)),(len(V),1)); h=np.array(srgb(hair)); e=s.eyeL; ax=np.abs(V[:,0]); y=V[:,1]; z=V[:,2]; fr=(y<e[1]+.02)&(s.hd>.3)
+        c=np.tile(np.array(srgb('#b4b4b4')),(len(V),1)); h=np.array(srgb('#4a4a4a')); grp=np.zeros(len(V),int); e=s.eyeL; ax=np.abs(V[:,0]); y=V[:,1]; z=V[:,2]; fr=(y<e[1]+.02)&(s.hd>.3)
         def bl(mask,col,k): c[mask]=c[mask]*(1-k)+np.array(srgb(col) if isinstance(col,str) else col)*k
-        d=np.hypot((ax-e[0])/1.0,(z-e[2])*1.35); bl(fr&(d<.021),'#1a1210',.55 if not zombie else .8); bl(fr&(d>=.021)&(d<.034),'#3a241c',.22 if not zombie else .6)
+        d=np.hypot((ax-e[0])/1.0,(z-e[2])*1.35); bl(fr&(d<.021),'#1c1c1c',.55 if not zombie else .8); bl(fr&(d>=.021)&(d<.034),'#3a3a3a',.22 if not zombie else .6)
         bl(fr&(np.abs(z-e[2]-.022)<.0065)&(ax>.012)&(ax<.052),h,.75); mz=s.J['mouth'][2] if 'mouth' in s.J else e[2]-.072
-        bl(fr&(np.abs(z-mz)<.007)&(ax<.024),lips,.8); bl(fr&(np.abs(z-(e[2]-.043))<.006)&(ax<.012),'#5a2f26',.35); bl(s.hd*(z<mz+.05)*(y<e[1]+.03)>0,'#b06a55',.05)
-        if beard: bl((s.hd>.2)&(z<mz+.018)&(z>mz-.075)&(y<e[1]+.075)&~((np.abs(z-mz)<.006)&(ax<.02)),h,beard)
+        bl(fr&(np.abs(z-mz)<.007)&(ax<.024),'#7c7c7c',.8); bl(fr&(np.abs(z-(e[2]-.043))<.006)&(ax<.012),'#6a6a6a',.35); bl(s.hd*(z<mz+.05)*(y<e[1]+.03)>0,'#a0a0a0',.05)
+        if beard: BM=(s.hd>.2)&(z<mz+.018)&(z>mz-.075)&(y<e[1]+.075)&~((np.abs(z-mz)<.006)&(ax<.02)); grp[BM]=1 if beard>.4 else 0; bl(BM,'#8a8a8a',.35)
         if zombie:
-            nz=np.array([mnoise.noise(Vector(p*9)+Vector((seed,3,1))) for p in V]); bl(nz>.12,'#5d6650',.45); bl(nz<-.2,'#4a3a3a',.45)
-            bl((s.hd>.2)&(z<mz+.02+.03*nz)&(y<e[1]+.05),'#4a0f0b',.85); bl((s.arm>.5)&(s.at>.9+.12*nz),'#4d120d',.7)
-        s.L.append((V,PW,F,mat('#ffffff','vcol',ao=.45),c))
+            nz=np.array([mnoise.noise(Vector(p*9)+Vector((seed,3,1))) for p in V]); bl(nz>.12,'#7d7d7d',.45); bl(nz<-.2,'#5a5a5a',.45)
+            grp[(s.hd>.2)&(z<mz+.02+.03*nz)&(y<e[1]+.05)&(nz>-.25)]=2; grp[(s.arm>.5)&(s.at>.9+.12*nz)&(nz>-.1)]=2
+        fg=[int(np.bincount(grp[f]).argmax()) for f in F]
+        for g,i,ck in((0,1,c),(1,2,c),(2,8,np.tile(np.array(srgb('#b4b4b4')),(len(V),1)))):
+            q=[f for f,k in zip(F,fg) if k==g]
+            if q: s.L.append((V,PW,q,mat('#ffffff','vcol',ao=.45,mid=i),ck))
         ey=[f for f,q in zip(BF,BG) if q in('helper-l-eye','helper-r-eye')]
     def hair(s,style,col,seed=0):
-        V=s.V; e=s.eye; c=np.array([0,e[1]+.095,e[2]+.02]); m=mat(col,'fabric',None,1.0,.7,ao=.6)
+        V=s.V; e=s.eye; c=np.array([0,e[1]+.095,e[2]+.02]); m=mat('#b4b4b4','fabric',None,1.0,.7,ao=.6,mid=2)
         p=V-c; fy=p[:,1]; z=p[:,2]
         line=np.interp(fy,[-.12,-.075,-.03,.01,.045,.09],{'short':[.068,.062,.03,-.01,-.055,-.075],'bald':[9,9,.02,-.0,-.055,-.075],'bob':[.07,.06,.01,-.06,-.09,-.1],'long':[.07,.06,.01,-.05,-.09,-.1],'buzz':[.07,.062,.035,-.005,-.05,-.07],'bun':[.068,.06,.03,-.005,-.06,-.08],'messy':[.055,.055,.02,-.02,-.06,-.08]}[style])
         pr=(s.hd>.35)&(z>line); 
@@ -235,18 +238,19 @@ class Person:
         u=me.attributes.new('col','FLOAT_COLOR','POINT'); u.data.foreach_set('color',np.concatenate(CC)[used].astype('f').ravel()); me.update()
         return me,V*[1,-1,1]
 # --- outfit pieces
+NB='#b4b4b4'
 def dress(p,top=None,sleeve=.95,bottom='#33425c',jacket=None,shoes='#241f1c',skirt=None,topk='fabric',top2=None,tscale=1.0,short=False,tear=0,seed=0,vest=None,hood=False,loose=1.0,dark=None):
     A=p.arm>.5;L=p.leg>.5;T=~A&~L&(p.hd<.3)
     if skirt: 
-        p.garment(p.V[:,2]>p.zh*(1-skirt[1]),mat(skirt[0],'fabric',None,1,.5),.012,'helper-skirt',wr=.012,cover=False,sub=2); bottom2=None
-    if bottom: p.garment((L&(p.lt<(.42 if short else .965)))|(~A&~L&(p.zt<.16)),mat(bottom,'fabric',None,1.0,.6),.011*loose,flare=np.where(L,np.clip(p.lt-.2,0,1)*.02*loose,0),tear=tear,seed=seed,wr=.011)
-    p.garment((T&(p.zt>-.06)&(p.nk<.45))|(L&(p.lt<.07))|(A&(p.at<sleeve)),mat(top,topk,top2,tscale,.45),.010*loose+.004,flare=np.where(A,-.004+np.clip(p.at,0,1)*.010,0),tear=tear*.8,seed=seed+3,wr=.013)
+        p.garment(p.V[:,2]>p.zh*(1-skirt[1]),mat(NB,'fabric',None,1,.5,mid=4),.012,'helper-skirt',wr=.012,cover=False,sub=2); bottom2=None
+    if bottom: p.garment((L&(p.lt<(.42 if short else .965)))|(~A&~L&(p.zt<.16)),mat(NB,'fabric',None,1.0,.6,mid=4),.011*loose,flare=np.where(L,np.clip(p.lt-.2,0,1)*.02*loose,0),tear=tear,seed=seed,wr=.011)
+    p.garment((T&(p.zt>-.06)&(p.nk<.45))|(L&(p.lt<.07))|(A&(p.at<sleeve)),mat(NB,topk,'#7e7e7e' if topk=='check' else None,tscale,.45,mid=3),.010*loose+.004,flare=np.where(A,-.004+np.clip(p.at,0,1)*.010,0),tear=tear*.8,seed=seed+3,wr=.013)
     if jacket: 
-        p.garment((T&(p.zt>-.08)&(p.nk<.6))|(L&(p.lt<.1))|(A&(p.at<.97)),mat(jacket,'fabric',None,.6,.6),.026*loose,wr=.013,seed=seed+9,keep=lambda c:not(abs(c[0])<.035+.02*max(0,(c[2]-p.zh)) and c[1]<p.J['spine02____head'][1]))
+        p.garment((T&(p.zt>-.08)&(p.nk<.6))|(L&(p.lt<.1))|(A&(p.at<.97)),mat(NB,'fabric',None,.6,.6,mid=5),.026*loose,wr=.013,seed=seed+9,keep=lambda c:not(abs(c[0])<.035+.02*max(0,(c[2]-p.zh)) and c[1]<p.J['spine02____head'][1]))
     if vest: 
-        p.garment((T&(p.zt>.02)&(p.nk<.3)),mat(vest,'plain',None,1,.15),.03,wr=.006,seed=seed); zz=p.zh+(p.zn-p.zh)*.33
-        s2=(np.abs(p.V[:,2]-zz)<.045)&T; p.garment(s2,mat('#c9cdc6'),.036,wr=.0,cover=False)
-    F=(p.lt>.93)&L; p.garment(F,mat(shoes,'plain',None,1,.3),.012,'body',wr=.0)
+        p.garment((T&(p.zt>.02)&(p.nk<.3)),mat(NB,'plain',None,1,.15,mid=5),.03,wr=.006,seed=seed); zz=p.zh+(p.zn-p.zh)*.33
+        s2=(np.abs(p.V[:,2]-zz)<.045)&T; p.garment(s2,mat('#c9cdc6',mid=7),.036,wr=.0,cover=False)
+    F=(p.lt>.93)&L; p.garment(F,mat(NB,'plain',None,1,.3,mid=6),.012,'body',wr=.0)
 # --- hand-made poses
 I3=np.eye(3)
 def pose(**k):
@@ -282,3 +286,7 @@ def zatk(k):
 def zeat(k): return pose(hips=euler(34),chest=euler(58+k*8),head=euler(66+k*12,0,8*k),uaL=(.15,-.6,-.9),uaR=(-.15,-.55,-.9),laL=(-.2,-.75,-.5-.2*k),laR=(.2,-.8,-.6+.2*k),ulL=(.3,-.85,-.5),llL=(0,.95,-.35),ulR=(-.3,-.6,-.8),llR=(0,1,-.2),ftL=(0,.3,-1),ftR=(0,.3,-1))
 def lie(V): return np.stack([V[:,0],V[:,2]-.88,-V[:,1]],1)
 def lief(V): return np.stack([-V[:,0],V[:,2]-.88,V[:,1]],1)
+
+SITW=[pose(**_l,hips=euler(-3),chest=euler(5),head=euler(20),uaL=(.16,-.4,-.9),uaR=(-.16,-.4,-.9),laL=(-.12,-1,-.02),laR=(.12,-1,-.02),haL=(0,-1,-.15),haR=(0,-1,-.15)),
+      pose(**_l,hips=euler(-3),chest=euler(6,0,3),head=euler(16,0,6),uaL=(.16,-.4,-.9),uaR=(-.16,-.55,-.8),laL=(-.12,-1,-.02),laR=(.1,-.8,.5),haL=(0,-1,-.15),haR=(.1,-.5,.7))]
+ARGUE=pose(hips=euler(3),chest=euler(9,0,-6),head=euler(-4,0,4),uaR=(-.25,-.8,-.55),laR=(.05,-1,.28),haR=(0,-1,.1),uaL=(.45,.1,-.9),laL=(-.4,-.5,-.6),ulL=(.1,-.12,-1),ulR=(-.08,.15,-1))

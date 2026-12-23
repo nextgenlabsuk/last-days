@@ -15,6 +15,12 @@ CIV=[ # name, body, dress, skin, hair
  dict(b=dict(sex='male',age='child',height=1.28),d=dict(top='#8a3b34',bottom='#4b4f58',sleeve=.95,shoes='#2a2a2c'),s=dict(tone=SKIN['l'],hair='#6a4a2c'),h=('messy','#6a4a2c')),
  dict(b=dict(sex='female',age='child',height=1.18),d=dict(top='#5e6f8e',bottom=None,skirt=('#5b5d66',.45),shoes='#241f1f'),s=dict(tone=SKIN['l'],hair='#8a6538'),h=('long','#80592f')),
  dict(b=dict(sex='male',wt='max',mus='average',height=1.77),d=dict(top='#51402f',top2='#7a6a50',topk='check',tscale=26,bottom='#3b4254'),s=dict(tone=SKIN['m'],hair='#2a1c12',beard=.8),h=('short','#2a1c12')),
+ dict(b=dict(sex='male',height=1.81),d=dict(top='x',jacket='x',bottom='x',shoes='x',sleeve=.7,loose=.8),s=dict(tone='x'),h=('short','x')),
+ dict(b=dict(sex='male',height=1.70),d=dict(top='x',bottom='x',loose=1.35),s=dict(tone='x'),h=('messy','x')),
+ dict(b=dict(sex='female',height=1.61),d=dict(top='x',bottom='x',loose=.8,sleeve=.5),s=dict(tone='x'),h=('long','x')),
+ dict(b=dict(sex='female',wt='max',height=1.65),d=dict(top='x',jacket='x',bottom='x',sleeve=.7),s=dict(tone='x'),h=('bob','x')),
+ dict(b=dict(sex='female',height=1.71),d=dict(top='x',bottom=None,skirt=('x',.62),sleeve=.25),s=dict(tone='x'),h=('bun','x')),
+ dict(b=dict(sex='male',mus='average',height=1.78),d=dict(top='x',bottom='x',sleeve=.42),s=dict(tone='x',beard=.6),h=('bald','x')),
 ]
 ZT=['#8c9078','#83896f','#93907c','#7b8270','#6a6d58','#8a8d7a','#7f8570','#555a48']
 ZOM=[
@@ -34,10 +40,11 @@ def make(kind,i):
         dress(p,seed=i+20,**c['d']); p.skinmesh(ZT[i],zombie=1,seed=i,hair='#2a2520')
         # blood soaked into clothing
         N=[]
-        for (V,W,F,m,col) in p.L[:-1]:
+        sk=[l for l in p.L if l[4] is not None]
+        for (V,W,F,m,col) in [l for l in p.L if l[4] is None]:
             nz=np.array([mnoise.noise(Vector(V[f].mean(0)*5.5)+Vector((i*3.1,0,1)))+.5*mnoise.noise(Vector(V[f].mean(0)*17)) for f in F]); fr=np.array([V[f].mean(0)[1]<0 for f in F])
-            hot=nz>np.where(fr,.40,.62); N+=[(V,W,[f for f,k in zip(F,hot) if not k],m,col),(V,W,[f for f,k in zip(F,hot) if k],mat('#451511','grime','#2c0f0c',2),col)]
-        p.L=[l for l in N if l[2]]+p.L[-1:]
+            hot=nz>np.where(fr,.40,.62); N+=[(V,W,[f for f,k in zip(F,hot) if not k],m,col),(V,W,[f for f,k in zip(F,hot) if k],mat('#b4b4b4','grime','#7a7a7a',2,mid=8),col)]
+        p.L=[l for l in N if l[2]]+sk
     p.hair(*c['h'],seed=i); return p
 ZW=BVH(MH+'animations/zombie/zombieWalk1.bvh').poses()[2:30]
 D8=[k*45 for k in range(8)]; D4=[0,90,180,270]
@@ -51,6 +58,9 @@ def anims(kind,i):
         for f in range(2):
             for a in D4: yield 'use',f,a,USE[f],None
         for a in D4: yield 'sit',0,a,SIT[0],None
+        for f in range(2):
+            for a in D4: yield 'sitw',f,a,SITW[f],None
+        for a in D8: yield 'argue',0,a,ARGUE,None
         for a in D4: yield 'sleep',0,a,LIE,lie
     else:
         for f in range(12):
@@ -65,7 +75,7 @@ def anims(kind,i):
             for a in(0,90): yield 'dead',f,a,DEAD[f],lie if f==0 else lief
 def compact(sp):
     c,_=to8(sp); n=sp['nv']; z=np.sqrt(np.clip(1-(n**2).sum(2),0,1)); L=np.array((-.25,.62,.74)); d=np.clip(n[...,0]*L[0]+n[...,1]*L[1]+z*L[2],0,1)
-    c[...,:3]=np.clip(c[...,:3]*(.80+.32*d)[...,None],0,255); c[...,3]=(sp['a']*255)
+    v=np.clip(c[...,:3].astype('f').mean(2)*(.80+.32*d)*.92,0,255); i=sp['mi']; c=np.dstack([v,i,sp['a']*255]).round().astype('uint8')
     ys,xs=np.nonzero(sp['a']); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
     return dict(img=c[y0:y1,x0:x1].copy(),ox=sp['ox']-x0,oy=sp['oy']-y0,name=sp['name'],meta=sp['meta'])
 def bake(kind,i,flt=None,sm=40,chunk=36):
@@ -86,4 +96,4 @@ def bake(kind,i,flt=None,sm=40,chunk=36):
     flush(); return out
 if __name__=='__main__':
     for a in sys.argv[1:]:
-        t=time.time(); save(bake(a[0],int(a[1:])),f'out/p_{a}.pkl'); print('DONE',a,time.time()-t,flush=True)
+        t=time.time(); save(bake(a[0],int(a[1:])),f'out/q_{a}.pkl'); print('DONE',a,time.time()-t,flush=True)

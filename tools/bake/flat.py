@@ -101,6 +101,7 @@ def crack(w,h,seed):
 D['crack0']=crack(3,1.6,1);D['crack1']=np.rot90(crack(3,1.6,2)).copy();D['crack2']=crack(2,1.4,5)
 def mark(w,h,col='#c4c1b3',wear=.35,seed=3): c=canvas(w,h); n=nz(c.shape[:2],7,seed); return put(c,col,np.clip((n+1.75-wear*1.6)*1.6,0,1)*.86)
 D['dash']=mark(1.9,.1,seed=3); D['edge']=mark(2,.09,'#a8923e',seed=4); D['zeb']=mark(.5,2.4,seed=5,wear=.5)
+D['dashv']=np.rot90(mark(1.9,.1,seed=6)).copy(); D['zebx']=mark(2.4,.52,seed=7,wear=.45)
 def patch(w,h,seed): c=canvas(w,h); x,y=grid(c); n=nz(x.shape,8,seed); a=np.clip((np.minimum(w/2-np.abs(x),h/2-np.abs(y))-.03)*30,0,1); put(c,'#42413c',a*.8); return put(c,'#6b6a62',(n>1.3)*a*.25)
 D['patch0']=patch(2.2,1.2,7); D['patch1']=patch(1.2,2.8,8)
 def man(): 

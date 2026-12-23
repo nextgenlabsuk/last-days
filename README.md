@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 1 of 6, the visual foundation.** One street (Alder Road) with nine furnished two-storey houses, in two states: an ordinary day, and day 23 of the outbreak.
+**Status: phase 2 of 6, the living population.** A small British town of 29 homes, a shop, cafe, pub, surgery, police station, school, warehouse and park, with 105 residents who run their own lives.
 
 ## Run it
 
@@ -22,37 +22,49 @@ Needs a browser with WebGL 2. It also works on any static host.
 | Follow someone | Tap them | Click them, `Esc` to stop |
 | Pause | Pause button | Space |
 
-Time of day, weather and all-house cutaways are under More.
+**Residents** (top left) finds anyone by name, job or address, and lists recent happenings. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and starting a new town are under More. The town saves itself in your browser.
 
-## What is real so far
+## What is real
 
-- 12 residents pick activities by time of day from their own house, garden and street, walk there with A* pathfinding (including stairs and doors), sleep in their own beds, commute and stop to talk.
-- 36 zombies wander, notice living people by line of sight, follow the noise of others and hammer on the occupied house.
-- **Not built yet:** needs, personality, relationships and memory (phase 2); infection, injury and death (phase 3); survival, settlements, journal and save/load (phases 4 and 5). "Day 23" is a hand-placed aftermath, not the result of a simulated outbreak.
+Everything below comes from the simulation. No person has a script.
+
+- **Decisions:** each resident scores the things they could do now by need, duty, time of day, personality, weather and ambition, then walks there and does it (utility AI, no AI service calls).
+- **Needs:** hunger, thirst, tiredness, stress, loneliness, boredom, grubbiness, plus illness and injury.
+- **Work and school:** 35 jobs in town with real shifts and workplaces. Others commute by car or bus. Small children are walked to school.
+- **Homes:** food runs out, so someone has to shop. Someone cooks and the household eats it.
+- **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
+- **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
+
+**Not built yet:** infection, injury from attack and death (phase 3); survival, settlements and trade (phase 4); the full event journal and statistics (phase 5). Births, ageing, money and crime are not simulated. "Day 23" is still a hand-placed preview with its own zombies, not the result of an outbreak in your town.
 
 ## Layout
 
     index.html         page and interface
-    js/main.js         loop, camera, input, sky, weather
-    js/render.js       WebGL 2 sprite renderer (per-pixel depth and normals)
-    js/world.js        street, floor plans, gardens, aftermath
-    js/lighting.js     lamp visibility, indoor daylight, sun shadows
-    js/agents.js       pathfinding, residents, zombies, traffic
+    js/plans.js        town map, floor plans, buildings (data)
+    js/world.js        turns the plans into tiles, sprites, lights and activity spots
+    js/people.js       households, names, looks, traits, jobs, first memories
+    js/sim.js          decisions, needs, conversations, relationships, saving
+    js/nav.js          pathfinding and walking
+    js/traffic.js      cars and the bus
+    js/undead.js       the Day 23 preview
+    js/lighting.js     lamps, daylight indoors, sun shadows
+    js/render.js       WebGL 2 sprite renderer
+    js/main.js         loop, camera, input, interface
     art/               generated sprite atlases
     tools/bake/        Blender scripts that generate the art
 
-`npm run check` runs 24 hours of both worlds without a browser and prints what everyone did.
+`npm run check` simulates the town without a browser. Add a number of days: `npm run check -- 7`.
 
 ## Rebuilding the art
 
     pip install bpy OpenEXR opencv-python-headless pillow rectpack
     cd tools/bake
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python flat.py && python build.py && python props.py props && python props.py green && python cars.py
-    python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 z0 z1 z2 z3 z4 z5 z6 z7
+    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py
+    python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
     python pack.py
 
-`npm run check` also rewrites `used.json`, the list of sprites to pack. Run it before `pack.py` if you use new sprites.
+Run `node used-sprites.mjs` before `pack.py` if the town uses new sprites.
 
 ## Credits
 
