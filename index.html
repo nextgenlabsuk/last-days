@@ -28,7 +28,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-off
 .row>span{flex:none;width:74px;padding-left:12px;color:var(--dim);font-size:14px}
 .seg{display:flex;flex:1}.seg button{flex:1;padding:0 4px;color:var(--dim);white-space:nowrap}
 .seg button[aria-pressed=true]{color:#17170f;background:var(--on)}
-#era button[aria-pressed=true][data-v="1"]{background:var(--blood);color:#f3e9dc}
 #extra{display:none}#panel.open #extra{display:block;border-bottom:1px solid var(--line)}
 #when{width:66px;padding-left:12px;flex:none;line-height:1}#date{font-size:12.5px;color:var(--dim);white-space:nowrap}#clock{font:700 21px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 #speed button{font-variant-numeric:tabular-nums}
@@ -44,9 +43,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-off
 .who{display:block;width:100%;text-align:left;font:500 14px/1.35 Barlow,sans-serif;padding:7px 2px;border-bottom:1px solid var(--line)}.who b{display:block;font-size:15.5px}.who span{color:var(--dim)}.mem{padding:6px 0 6px 10px;border-bottom:1px solid var(--line);font-size:14.5px}.mem span{display:block;color:var(--dim);font-size:13px}.mem.bad{color:#d79a86}.mem.good{color:#c5cf9c}
 #find{position:fixed;left:8px;top:8px;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:0 14px}
 #snd{position:fixed;right:8px;top:8px;width:46px;padding:0;display:grid;place-items:center;background:var(--pan);border:1px solid var(--line);border-radius:4px}#snd[aria-pressed=true] .x,#snd[aria-pressed=false] .w{display:none}#snd[aria-pressed=false]{color:var(--dim)}#vol{flex:1;height:44px;margin:0 14px 0 0;accent-color:var(--on)}
-#finder{position:fixed;left:8px;top:8px;width:min(360px,calc(100% - 16px));bottom:calc(8px + 120px);background:var(--pan);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column;z-index:3}#ftabs{flex:none;border-bottom:1px solid var(--line)}#ftabs #fx{flex:none;color:var(--ink);background:none;width:46px;font-size:22px}#fq{margin:8px;height:42px;background:#26271f;border:1px solid var(--line);color:var(--ink);font:500 16px Barlow,sans-serif;padding:0 10px;border-radius:3px}#flist{overflow-y:auto;flex:1;padding:0 12px;overscroll-behavior:contain}
+#finder{position:fixed;left:8px;top:8px;width:min(360px,calc(100% - 16px));bottom:calc(8px + 66px);background:var(--pan);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column;z-index:3}#ftabs{flex:none;border-bottom:1px solid var(--line)}#ftabs #fx{flex:none;color:var(--ink);background:none;width:46px;font-size:22px}#fq{margin:8px;height:42px;background:#26271f;border:1px solid var(--line);color:var(--ink);font:500 16px Barlow,sans-serif;padding:0 10px;border-radius:3px}#flist{overflow-y:auto;flex:1;padding:0 12px;overscroll-behavior:contain}
 #toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:9px 14px;max-width:calc(100% - 24px);width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
+#tally{position:fixed;left:8px;top:62px;background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:6px 11px;font-size:14px;color:var(--dim);display:flex;gap:4px;white-space:nowrap}#tally[hidden]{display:none}#tally b{color:var(--ink);font-weight:700}#tally b+b,#tally b:not(:first-child){margin-left:7px}.warn{color:#d98c72!important;font-style:normal}.who.big b{color:#e3b49f}
+#tally:not([hidden])~#toast{top:104px}#news{position:fixed;left:8px;right:8px;top:104px;max-width:440px;height:auto;min-height:44px;text-align:left;background:var(--pan);border:1px solid var(--line);border-left:3px solid var(--blood);border-radius:4px;padding:10px 13px;font:500 15.5px/1.35 Barlow,sans-serif;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .25s;z-index:2}#news.on{opacity:1;pointer-events:auto}
 #wipe{position:fixed;inset:0;background:#080907;opacity:0;pointer-events:none;transition:opacity .24s}#wipe.on{opacity:1}
 #load{position:fixed;inset:0;background:#0d0e0c;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;transition:opacity .5s}
 #load.done{opacity:0;pointer-events:none}
@@ -64,11 +65,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-off
       <div class="row"><span>Houses</span><div class="seg" id="cut"><button data-v="2">Outside</button><button data-v="1">Upstairs</button><button data-v="0">Downstairs</button></div></div>
       <div class="row"><span>Restart</span><div class="seg"><button id="reset">Back to day 1</button><button id="fresh">New people</button></div></div>
     </div>
-    <div class="row"><div class="seg" id="era"><button data-v="0">Ordinary day</button><button data-v="1">Day 23</button></div></div>
     <div class="row"><div id="when"><div id="date"></div><div id="clock">--:--</div></div><div class="seg" id="speed"><button data-v="0" aria-label="Pause"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M0 0h4.5v15H0zM8.5 0H13v15H8.5z" fill="currentColor"/></svg></button><button data-v="1">1x</button><button data-v="2">2x</button><button data-v="5">5x</button><button data-v="10">10x</button><button data-v="25">25x</button></div><button id="more" aria-expanded="false">More</button></div>
   </div>
 </div>
-<button id="find">Residents</button>
+<div id="tally" hidden></div><button id="news" aria-live="polite"></button><button id="find">Residents</button>
 <button id="snd" aria-pressed="true" aria-label="Sound on"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 7.2h3.6L10.4 3v14l-4.800-4.200H2z" fill="currentColor" stroke-linejoin="round"/><g class="w"><path d="M13.800 7a4.200 4.200 0 0 1 0 6"/><path d="M16.600 4.300a8 8 0 0 1 0 11.400"/></g><path class="x" d="M14.200 7.200l5.600 5.600m0-5.600l-5.600 5.600"/></svg></button>
 <div id="finder" hidden><div class="seg" id="ftabs"><button data-v="who">Residents</button><button data-v="news">Happenings</button><button id="fx" aria-label="Close">&times;</button></div><input id="fq" type="search" placeholder="Name, job or address" aria-label="Find someone" autocomplete="off"><div id="flist"></div></div>
 <div id="toast" role="status"></div><div id="wipe"></div>
