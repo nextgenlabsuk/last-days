@@ -73,6 +73,8 @@ Once the power, water and shops are gone, the people left have to keep themselve
 
 How long people last varies a lot between towns: in ten 24-day test runs, between nobody and 23 were still alive.
 
+The **Events** box keeps the last 200 things that happened, newest at the top. Tap one to go there. It can be made bigger, hidden, or cut down to big news only.
+
 Whoever you are following shows as a faint outline when something is in front of them.
 
 ## Start menu and settings

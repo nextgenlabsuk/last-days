@@ -11,11 +11,13 @@ export class Chronicle {
   save() { return { ev: this.ev.map(e => [e.m, e.t, e.ids, e.big ? 1 : 0, e.x, e.y]), me: this.me, out: this.out, hist: this.hist, from: this.from }; }
   event(l) { const p = this.S.P?.[l.ids[0]]; if (p && !p.off) { l.x = +p.x.toFixed(1); l.y = +p.y.toFixed(1); } this.ev.push(l); if (this.ev.length > 2600) { const old = this.ev.slice(0, 900).filter(e => e.big || / dead| buried |leader|lead the/.test(e.t)); this.ev.splice(0, 900, ...old.slice(-600)); } }
   note(p, t, w, q, k, at = this.S.min) {
+    t = t.replace(/(\S) A stranger/g, '$1 a stranger');
     if (w < .45) return; const L = this.me[p.id] ??= []; for (let i = L.length - 1; i >= 0 && at - L[i][0] < 720; i--) if (L[i][1] === t) return;
     L.push([Math.floor(at), t, k || '', +w.toFixed(2), q ?? -1]); if (L.length > 70) { let j = 0, lo = 9; for (let i = 0; i < L.length - 8; i++) if (L[i][3] < lo) { lo = L[i][3]; j = i; } L.splice(j, 1); }
   }
   end(p, why) { this.out[p.id] ??= [Math.floor(this.S.min), why, p.off?.left ? 1 : 0]; }
   /* once a sim-hour: a line in the table, and who has gone since */
+  sync() { for (const p of this.S.P) if (p.off?.dead && !this.out[p.id]) this.out[p.id] = [Math.floor(p.off.t ?? this.S.min), p.off.why, 0]; const c = this.S.ob.count(), r = [Math.floor(this.S.min), c.alive, c.undead, c.dead, c.left]; return this.hist.at(-1)?.[0] === r[0] ? this.hist : [...this.hist, r]; }
   tick() {
     const S = this.S; if (S.min < this.next) return; this.next = Math.floor(S.min / 60) * 60 + 60; for (const p of S.P) { if (p.off?.dead || p.off?.left) { if (!this.out[p.id] || p.off.dead && this.out[p.id][2]) { if (p.off.left) this.note(p, p.off.why === 'Cut off out of town' ? 'Was out of town when the roads closed' : p.off.why, 1, -1, 'good'); this.out[p.id] = [Math.floor(p.off.t ?? S.min), p.off.why, p.off.left ? 1 : 0]; } } else if (this.out[p.id]) delete this.out[p.id]; }
     const c = S.ob.count(); this.hist.push([Math.floor(S.min), c.alive, c.undead, c.dead, c.left]); if (this.hist.length > 900) this.hist = this.hist.filter((h, i) => i > 450 || i % 2 === 0);
@@ -43,8 +45,8 @@ export class Chronicle {
   diary() {
     const S = this.S, days = []; for (let d = 0; d <= S.day; d++) { const a = d * 1440, b = a + 1440; let E = this.ev.filter(e => e.m >= a && e.m < b); if (!E.length && b <= this.from) continue; const h0 = this.at(a) || this.hist.find(h => h[0] >= a && h[0] < b), h1 = this.at(b - 1), num = re => E.filter(e => re.test(e.t)).length, bits = [], add = (n, one, many) => { if (n) bits.push(`${n} ${n > 1 ? many : one}`); };
       add(num(/, is dead\.|is the first to die/), 'person died', 'people died'); add(num(/ got back up/), 'got back up', 'got back up'); add(num(/ put down /), 'was put down', 'were put down'); add(num(/ buried /), 'was buried', 'were buried'); const gone = h0 && h1 ? h1[4] - h0[4] : 0; if (gone > 0) add(gone, 'left town', 'left town');
-      const row = new Set(); E = E.filter(e => { if (!/ argued about /.test(e.t)) return true; const k = [...e.ids].sort().join(); return !row.has(k) && row.add(k); }); let big = E.filter(e => e.big); if (big.length < 4) big = big.concat(E.filter(e => !e.big && !/ buried | put down | got back up|come down with|shut the door| bit |broke down|came through/.test(e.t)).slice(0, 5 - big.length)).sort((p, q) => p.m - q.m); if (big.length > 14) { const st = big.length / 14; big = Array.from({ length: 14 }, (_, i) => big[Math.floor(i * st)]); }
-      days.push({ d, alive: h1?.[1], bits, big }); } return days;
+      const row = new Set(); E = E.filter(e => { if (!/ argued about /.test(e.t)) return true; const k = [...e.ids].sort().join(); return !row.has(k) && row.add(k); }); const dull = / buried | put down | got back up|come down with|shut the door|broke down|came through|Could not/, keep = E.filter(e => e.big || !dull.test(e.t)), big = keep.length > 70 ? keep.filter((e, i) => e.big || i > keep.length - 30) : keep;
+      days.push({ d, alive: d === S.day && S.ob.count ? S.ob.count().alive : h1?.[1], now: d === S.day, bits, big }); } return days;
   }
   causes() { const c = {}; for (const [i, [, why, left]] of Object.entries(this.out)) { if (left) continue; const k = /infection|Turned|Put down/.test(why) ? 'Infection' : /arved|unger/.test(why) ? 'Hunger' : /thirst/i.test(why) ? 'Thirst' : /blood|wound|Bled/i.test(why) ? 'Wounds' : /out of town/.test(why) ? 'Out of town' : /^(Killed|Shot|Beaten|Stabbed) .*by /.test(why) ? (this.byDead(why) ? 'Killed by the dead' : 'Killed by people') : why; c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); }
   byDead(why) { const n = why.split(' by ')[1]; const p = this.S.P.find(q => q.name === n); return !p || !!p.off?.dead && !/in the raid|fight/.test(why); }
