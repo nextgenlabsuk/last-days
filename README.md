@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 5 of 6, story and filming.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 6 of 6, expansion, part one: winter.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -41,7 +41,7 @@ Everything below comes from the simulation. No person has a script.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
 
-**Not built yet:** phase 6, expansion. Births, ageing, money and crime are not simulated.
+**Not built yet:** the rest of phase 6: a bigger map and survivors arriving from other towns. Births, ageing, money and crime are not simulated.
 
 ## The outbreak
 
@@ -76,6 +76,18 @@ How long people last varies a lot between towns: in ten 24-day test runs, betwee
 The **Events** box keeps the last 200 things that happened, newest at the top. Tap one to go there. It can be made bigger, hidden, or cut down to big news only.
 
 Whoever you are following shows as a faint outline when something is in front of them.
+
+## Winter
+
+Winter comes a week after the start unless you change it in the settings. It can start now, in three weeks, or never. It lasts about two and a half weeks.
+
+- **Weather** runs by itself from the town's own number and date: temperature, rain, fog, snow, blizzards and cold snaps. The Weather buttons override it; Natural hands it back.
+- **Snow** builds up, melts, and keeps footprints and tyre marks until fresh snow fills them. The river freezes. Days are shorter.
+- **Cold** only bites once the power is off. Adults can freeze to death. People cut firewood, light fires indoors, burn furniture when there is no wood, and look for warm clothes. Under-16s get cold but never freeze.
+- **Food** gets harder: frost kills crops, nothing can be planted, and fishing is slower through the ice.
+- **The dead** slow down below zero, to about a third of their speed in the worst of it.
+
+The code is in `js/season.js` and `js/tracks.js`.
 
 ## Start menu and settings
 
@@ -113,6 +125,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
+    js/season.js       weather, temperature, snow, short days and what the cold does to people
+    js/tracks.js       footprints and tyre marks in the snow
     js/rules.js        every setting, its presets and the numbers behind them
     js/menu.js         start menu and settings screen
     js/chronicle.js    the permanent record: events, personal journals, hourly counts
