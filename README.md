@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 6 of 6, expansion, part one: winter.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 6 of 6, expansion: winter and the countryside.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -41,7 +41,7 @@ Everything below comes from the simulation. No person has a script.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
 
-**Not built yet:** the rest of phase 6: a bigger map and survivors arriving from other towns. Births, ageing, money and crime are not simulated.
+**Not built yet:** the rest of phase 6: survivors arriving from other towns. Births, ageing, money and crime are not simulated.
 
 ## The outbreak
 
@@ -76,6 +76,15 @@ How long people last varies a lot between towns: in ten 24-day test runs, betwee
 The **Events** box keeps the last 200 things that happened, newest at the top. Tap one to go there. It can be made bigger, hidden, or cut down to big news only.
 
 Whoever you are following shows as a faint outline when something is in front of them.
+
+## The countryside
+
+The three roads carry on east out of town, about 90 metres each, between dry stone walls.
+
+- **Harrowby Road, Farm Lane and Kirkfield Road** lead past fields, two woods, a footpath, the river bank and a lay-by. Harrowby and Kirkfield themselves are not built; the fingerposts point off the map.
+- **Mill Farm** stands empty, with food, firewood and a gun cabinet. Groups can move in and live there.
+- **People** walk out there in peacetime, drive out on it, crash on it, and leave town on foot along it.
+- **Herds** and strays now mostly come down these roads, so they can be seen before they reach town.
 
 ## Winter
 

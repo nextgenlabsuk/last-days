@@ -47,6 +47,9 @@ soil=mixc(mul(base('#5e4c37'),1+.12*pn(20,90,51)+.10*pn(4,12,52)),'#8a7a62',(pn(
 T['dirt']=soil
 T['lawn']=grass(61,['#3f4b2a','#4b5932','#58673a','#657344'],9); T['rough']=grass(71,['#454a2b','#575a33','#6b6a3e','#7d784b'],13,.9); T['meadow']=grass(81,['#3d4728','#4a5430','#5d6239','#717046'],14)
 T['gravel']=mixc(mul(base('#87806f'),1+.22*pn(50,110,91)+.1*pn(100,250,92)),'#4e493e',(pn(45,90,93)<-1.3)*.7)
+_y=np.arange(S)[:,None]/S*np.ones((1,S)); _w=np.sin((_y*10+.05*pn(2,6,101))*2*math.pi)   # furrows run along x, 40 cm apart
+T['plough']=mul(mixc(mul(base('#6a5239'),1+.13*pn(20,90,102)+.12*pn(4,12,103)),'#8a7456',np.clip(_w,0,1)*.45),1+.24*_w)
+_g=grass(111,['#5e4d33','#8a7443','#a38c55','#b9a26a'],10); T['stubble']=mixc(_g,'#5b4931',np.clip(np.sin((_y*16+.05*pn(2,6,104))*2*math.pi)*1.3,0,1)*.55)
 M=np.array([[1,-1,S],[.5,.5,0]],float)  # top-down px (128/m) -> screen: sx=(x-y)*64/128*2... scaled below
 def project(img,alpha=False):
     """top-down image at 128px/m -> dimetric; returns image with origin (0,0)->(ox,0)"""
@@ -131,7 +134,7 @@ for k,c in D.items():
     h,w=c.shape[:2]; pm=c.copy(); pm[...,:3]*=pm[...,3:]; p,ox=project(np.pad(pm,((2,2),(2,2),(0,0))),True); a=p[...,3:]; rgb=np.where(a>1e-3,p[...,:3]/np.maximum(a,1e-3),0); im=(np.clip(np.dstack([rgb,a[...,0]]),0,1)*255).round().astype('uint8')
     # anchor = centre of the decal
     O.append(dict(name='d_'+k,img=im,ox=(h+4)*.5,oy=0,meta=dict(decal=1,cx=0),w=w/PX,h=h/PX)); O[-1]['ox']=ox+(w-h)/2*.5; O[-1]['oy']=(w+h+8)/4*.5
-pickle.dump(dict(ground=G,decals=O),open('out/flat.pkl','wb'))
+pickle.dump(dict(ground=G,decals=O),open('../out/flat.pkl','wb'))
 rows=[np.hstack([np.tile(G[k],(1,1,1)) for k in list(G)[i:i+3]]) for i in range(0,len(G)//3*3,3)]; cv2.imwrite('/tmp/ground.png',np.vstack(rows)[...,::-1]); print(list(G))
 im=np.full((900,1500,3),105,'f'); x=y=5; rh=0
 for o in O:
