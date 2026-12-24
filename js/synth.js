@@ -64,6 +64,7 @@ export const MAKE = {
   /* effort, and a body hitting the ground */
   grunt_m: () => three(() => norm(voice({ dur: rr(.28, .42), pitch: rr(150, 190), syl: .3, size: 1, breath: .35, growl: .4, shout: .6 }), .6)), grunt_f: () => three(() => norm(voice({ dur: rr(.26, .40), pitch: rr(290, 350), syl: .3, size: .86, breath: .35, growl: .25, shout: .6 }), .55)),
   thud: () => three(() => norm(mixin(mixin(buf(.45), thump(rr(58, 74), .28), 0, 1), burst(.16, 'lp', 700, .8, 4), .01, .55), .75)),
+  horn: () => three(() => { const d = rr(.35, 1.1), a = buf(d), f = rr(395, 440); for (const [k, g] of [[1, 1], [1.26, .9]]) for (let h = 1; h < 7; h++) mixin(a, sine(d, f * k * h, () => g / h), 0, .3); return norm(fades(bq(a, 'bp', 1100, .6), .02, .05), .5); }),
   /* teeth */
   bite: () => four(() => { const a = buf(1.1); mixin(a, burst(.07, 'bp', 1700, 2, 5), 0, .7); mixin(a, thump(95, .1), 0, .5); for (let i = 0; i < 16; i++) mixin(a, env(bq(noise(rr(.03, .11)), 'bp', x => rr(380, 900) + 5200 * x, 3), (t, u) => Math.sin(Math.PI * u) ** 1.5), .04 + rr(0, .8) ** 1.2, rr(.25, .9)); return norm(a, .6); }),
   /* a foot that no longer lifts */
