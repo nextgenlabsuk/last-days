@@ -12,6 +12,7 @@ export const RULES = [
   { g: 'The people', k: 'bond', n: 'Sticking together', d: 1, o: [['Loners', .3, 'Few groups form'], ['Normal', 1, 'Groups form when needed'], ['Close', 2, 'Groups form early']] },
   { g: 'The town', k: 'start', n: 'First bites', d: 1, new: 1, o: [['Day 1', .12, 'Within a few hours'], ['Days 1-3', 1, 'Nobody knows when'], ['After a week', 7, 'Time to get to know everyone'], ['Never', 0, 'Ordinary life, no outbreak']] },
   { g: 'The town', k: 'cases', n: 'First cases', d: 1, new: 1, o: [['One', 1, 'It may not spread at all'], ['2 or 3', 0, 'The usual start'], ['Eight', 8, 'Hard to contain']] },
+  { g: 'The town', k: 'haul', n: 'The long haul', d: 1, o: [['Easier', .4, 'Food lasts longer, fewer of the dead later on'], ['Normal', 1, 'Food runs short after a week or so'], ['Brutal', 1.6, 'Almost everything runs out']] },
   { g: 'The town', k: 'winter', n: 'Winter', d: 1, o: [['Now', -1, 'Snow on the ground from the start'], ['In a week', 7, 'Time to get ready for it'], ['In 3 weeks', 21, 'A long autumn first'], ['Never', 0, 'Mild weather all year']] },
   { g: 'The town', k: 'food', n: 'Food and supplies', d: 1, new: 1, o: [['Scarce', .4, 'Hungry within days'], ['Normal', 1, 'An ordinary week of shopping'], ['Plenty', 2.5, 'Full cupboards and stocked shops']] },
   { g: 'The town', k: 'guns', n: 'Guns', d: 1, new: 1, o: [['None', 0, 'Knives, tools and bats. Soldiers keep theirs'], ['Few', 1, 'Police, the pub and a few homes'], ['Many', 3, 'Three times as many in every stash']] }
@@ -19,7 +20,7 @@ export const RULES = [
 export const PRESETS = [
   ['Normal', 'The town as it was designed.', {}],
   ['Slow burn', 'Slow dead, long infections, a week before it starts.', { sight: 0, speed: 0, turn: 2, start: 2, cases: 0, bond: 2 }],
-  ['Nightmare', 'Runners with sharp eyes and ears. Few towns last a week.', { sight: 2, hear: 2, speed: 2, tough: 2, turn: 1, herds: 2, start: 0, cases: 2, food: 0 }],
+  ['Nightmare', 'Runners with sharp eyes and ears. Few towns last a week.', { haul: 2, sight: 2, hear: 2, speed: 2, tough: 2, turn: 1, herds: 2, start: 0, cases: 2, food: 0 }],
   ['Dog eat dog', 'Selfish people, little food, plenty of guns.', { kind: 0, bond: 0, food: 0, guns: 2 }],
   ['Hard winter', 'Snow from day one, little food, and the dead slow down in the cold.', { winter: 0, food: 0, speed: 0 }],
   ['Quiet town', 'No outbreak. Just people living.', { start: 3 }]
