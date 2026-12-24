@@ -143,4 +143,4 @@ for i in range(18):
             v=np.einsum('vk,vkij,vj->vi',w,R[q],np.concatenate([V,np.ones((len(V),1))],1)); z=v[:,2].min() if post is None or True else 0; R[:,2,3]-=z-P.get('hop',0)
             fr.append(np.stack([FLIP@m for m in R]))
     A=np.array(fr); Q=np.zeros(A.shape,'<i2'); Q[...,:3]=np.round(A[...,:3]*32000); Q[...,3]=np.round(A[...,3]*8192); B['pose']=put(Q.tobytes()); B['frames']=len(fr); J['body'].append(B); print(i,B['lod'],len(fr),len(blob),flush=True)
-import gzip,base64; J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); print(len(blob)); json.dump(J,open('../web/art/people3d.json','w'),separators=(',',':'))
+import gzip,base64; J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); print(len(blob)); json.dump(J,open('../../art/people3d.json','w'),separators=(',',':'))

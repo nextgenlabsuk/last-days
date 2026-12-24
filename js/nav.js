@@ -1,9 +1,9 @@
 // Pathfinding. Inside a plot: A* limited to that plot. Between plots: walk to the gate, then follow a
 // precomputed street field for the destination, so a trip across town costs almost nothing.
-import { W, H, FH } from './world.js'; import { ALDER, MILL, STN, RW } from './plans.js';
+import { W, H, FH } from './world.js'; import { ALDER, MILL, WHARF, STN, RW } from './plans.js';
 const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 class Heap { constructor() { this.v = []; this.k = []; } get size() { return this.v.length; } push(c, k) { const v = this.v, h = this.k; let i = v.length; v.push(c); h.push(k); while (i) { const p = (i - 1) >> 1; if (h[p] <= k) break; v[i] = v[p]; h[i] = h[p]; i = p; } v[i] = c; h[i] = k; } pop() { const v = this.v, h = this.k, r = v[0], c = v.pop(), k = h.pop(); if (v.length) { let i = 0; for (; ;) { let m = 2 * i + 1; if (m >= v.length) break; if (m + 1 < v.length && h[m + 1] < h[m]) m++; if (h[m] >= k) break; v[i] = v[m]; h[i] = h[m]; i = m; } v[i] = c; h[i] = k; } return r; } }
-export const inRoad = (x, y) => (y >= ALDER && y < ALDER + RW) || (y >= MILL && y < MILL + RW) || (x >= STN && x < STN + RW);
+export const inRoad = (x, y) => (y >= ALDER && y < ALDER + RW) || (y >= MILL && y < MILL + RW) || (y >= WHARF && y < WHARF + RW) || (x >= STN && x < STN + RW);
 export class Nav {
   constructor(w) { this.w = w; this.nw = w.nw; this.nh = w.nh; this.n = w.nw * w.nh; const N = this.n * 2; this.g = new Float32Array(N); this.from = new Int32Array(N); this.mark = new Int32Array(N); this.done = new Int32Array(N); this.gen = 0; this.fields = new Map(); this.dm = new Map(w.doors.map(d => [d.f + d.ax + d.x + ',' + d.y, d])); for (const s of w.spots) this.reach(s); }
   reach(s) { // stand on the same side of the wall as the thing being used

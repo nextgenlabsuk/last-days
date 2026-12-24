@@ -85,7 +85,7 @@ def ambul(it): pass
 def text(it,s,x,z,h,m,y=.0,d=.02,align='CENTER'):
     c=bpy.data.curves.new('t','FONT'); c.body=s; c.size=h*1.35; c.extrude=d/2; c.align_x=align; o=bpy.data.objects.new('t',c); bpy.context.scene.collection.objects.link(o); dg=bpy.context.evaluated_depsgraph_get(); me=o.evaluated_get(dg).to_mesh()
     V=[(x+v.co.x,y+v.co.z,z+v.co.y) for v in me.vertices]; F=[list(p.vertices) for p in me.polygons]; it.add(V,F+[f[::-1] for f in F],m); bpy.data.objects.remove(o)
-SIGNS={'stores':('ALDER STORES','#2f4a3a','#d2cdb8',9),'cafe':('ROSE CAFE','#7a4a48','#d8cfba',5),'pub':('THE LAMB','#26302c','#c0a55a',5),'surgery':('MILL LANE SURGERY','#c4c4bb','#2f4a6a',7),'police':('POLICE','#26406a','#d0d0c8',4),'school':('ALDER PRIMARY SCHOOL','#7a2f2c','#d2cdb8',9),'depot':('HARGREAVE LOGISTICS','#3f5a78','#d2cdb8',9)}
+SIGNS={'stores2':('WHARF STORES','#3a4f63','#d8cfba',9),'cafe2':('BRIDGE FISH BAR','#2f5f6b','#e2d9c2',5),'pub2':('THE FERRYMAN','#2a2f44','#c0a55a',5),'depot2':("KIRK'S GARAGE",'#7a3a2c','#d8cfba',9),'stores':('ALDER STORES','#2f4a3a','#d2cdb8',9),'cafe':('ROSE CAFE','#7a4a48','#d8cfba',5),'pub':('THE LAMB','#26302c','#c0a55a',5),'surgery':('MILL LANE SURGERY','#c4c4bb','#2f4a6a',7),'police':('POLICE','#26406a','#d0d0c8',4),'school':('ALDER PRIMARY SCHOOL','#7a2f2c','#d2cdb8',9),'depot':('HARGREAVE LOGISTICS','#3f5a78','#d2cdb8',9)}
 def fascia(k):
     s,b,c,w=SIGNS[k]
     def f(it): it.box(-w/2,.06,-.3,w/2,.14,.3,P(b,None,.2),.012); text(it,s,0,-.13,.34,P(c),.15)
@@ -105,7 +105,7 @@ def allcivic():
     a('shelf',shelf,A2);a('chiller',chiller,A2);a('produce',produce,A2);a('till',till,A2);a('trolleys',trolleys);a('bar',servery('bar'),A4);a('cafec',servery('cafe'),A4);a('recep',servery('rec'),A4);a('backbar',backbar,A2);a('stool',stool);a('ptable',ptable);a('pool',pooltable,A2)
     a('sdesk',sdesk);a('board',board,A2);a('pinboard',pinboard,A2);a('lockers',lockers,A2);a('cabinet',cabinet,A2);a('couch',couch,A2);a('cellbed',cell,A2);a('rack',rack,A2);a('pallet',pallet);a('workbench',bench2,A2)
     a('swings',swings,A2);a('climb',climb);a('goal',goal,A2);a('picnic',picnic,A2);a('bikes',bikes);a('vent',vent);a('litter',litter)
-    for k in SIGNS: a('sign_'+k,fascia(k),(0,1) if k in('police','pub') else (0,))
+    for k in SIGNS: a('sign_'+k,fascia(k),(0,1) if k in('police','pub','pub2') else (0,))
     for v in(0,1):
         for m in('brick','brown','render','white','ktile','cream'): o.append(shopwall(m,v,m in('brick','brown','render')))
         g=Item('bigglass_'+'HV'[v]); g.T=SW if v else Matrix.Identity(4); g.box(.045,-.01,.48,.955,.01,2.14,P('#5a666b','#454f54'),0); o.append(g)
@@ -115,4 +115,4 @@ def allcivic():
 if __name__=='__main__':
     reset(); L=allcivic(); res=[]
     for i in range(0,len(L),40): res+=render(L[i:i+40],40,W=3000,tag='civic')
-    save(res,'out/civic.pkl'); view.sheet(res,'/tmp/civic.png',1900,1); print(sum(s['a'].size for s in res)/1e6,len(res))
+    save(res,'../out/civic.pkl'); view.sheet(res,'/tmp/civic.png',1900,1); print(sum(s['a'].size for s in res)/1e6,len(res))

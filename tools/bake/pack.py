@@ -30,11 +30,11 @@ def bleed(img):  # colour under transparent texels, for clean mipmaps
 def statics():
     S=[]
     for f in('build','props','green','cars','civic'):
-        for sp in pickle.load(open(f'out/{f}.pkl','rb')):
+        for sp in pickle.load(open(f'../out/{f}.pkl','rb')):
             if only and sp['name'] not in only: continue
             A=sp['a']; ys,xs=np.nonzero(A); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=np.s_[y0:y1,x0:x1]; q={k:sp[k][c] for k in('a','rgb','nv','d','m')}
             dm,dM=float(q['d'][q['a']].min()),float(q['d'][q['a']].max()); dM=max(dM,dm+.05); col,aux=to8(q,.45); aux[...,2]=(np.clip((q['d']-dm)/(dM-dm),0,1)*255).round(); S.append((sp['name'],bleed(col),aux,sp['ox']-x0,sp['oy']-y0,dm,dM))
-    for d in pickle.load(open('out/flat.pkl','rb'))['decals']: im=d['img']; S.append((d['name'],bleed(im),None,d['ox'],d['oy'],0,0))
+    for d in pickle.load(open('../out/flat.pkl','rb'))['decals']: im=d['img']; S.append((d['name'],bleed(im),None,d['ox'],d['oy'],0,0))
     print('static area',sum(s[1].shape[0]*s[1].shape[1] for s in S)/1e6)
     rects=[s[1].shape[1::-1] for s in S]; best=None
     for h in range(2048,4097,128):   # smallest two-page (or one-page) layout that fits
@@ -52,7 +52,7 @@ def statics():
     for b in range(n): Image.fromarray(C[b]).save(OUT+f'world{b}.webp',quality=90,method=4,exact=True); Image.fromarray(X[b]).save(OUT+f'world{b}n.webp',lossless=True,quality=60,method=3)
     idx['pages'].update(world=n,h=Hh)
 def ground():
-    G=pickle.load(open('out/flat.pkl','rb'))['ground']; idx['g']=list(G); Image.fromarray(np.vstack(list(G.values()))).save(OUT+'ground.webp',quality=92,method=5)
+    G=pickle.load(open('../out/flat.pkl','rb'))['ground']; idx['g']=list(G); Image.fromarray(np.vstack(list(G.values()))).save(OUT+'ground.webp',quality=92,method=5)
 def clean(im):
     '''shirt specks poking through a jacket become jacket'''
     i=im[...,1]
@@ -67,7 +67,7 @@ def people():
     for grp,keys in(('civ',[f'c{i}' for i in range(18)]),('zom',[f'z{i}' for i in range(8)])):
         P=[]
         for k in keys:
-            f=f'out/q_{k}.pkl'
+            f=f'../out/q_{k}.pkl'
             if os.path.exists(f): P+=pickle.load(open(f,'rb'))
             else: print('MISSING',k)
         if not P: idx['pages'][grp]=0; continue
@@ -76,6 +76,6 @@ def people():
             b,x,y=r[i]; h,w=p['img'].shape[:2]; im=clean(p['img']); m=im[...,2]>0; v=np.where(m,im[...,0],120); L[b,y:y+h,x:x+w]=v; I[b,y:y+h,x:x+w]=np.where(m,np.maximum(im[...,1],1),0)*30; H[b]=max(H[b],y+h); q=p['meta']; idx['p'].setdefault(p['name'],{}).setdefault(q['anim'],{})[f"{q['f']},{q['a']//45}"]=[b+base,x,y,w,h,p['ox'],p['oy']]
         for b in range(n): h=(H[b]+7)//4*4; Image.fromarray(np.dstack([L[b,:h]]*3)).save(OUT+f'peopleL{b+base}.webp',quality=84,method=4); Image.fromarray(np.dstack([I[b,:h]]*3)).save(OUT+f'peopleI{b+base}.webp',lossless=True,quality=70,method=4)
         idx['pages'][grp]=n; base+=n
-for f in glob.glob(OUT+'*'): os.remove(f)
-statics();ground();people()
+for f in glob.glob(OUT+'world*')+glob.glob(OUT+'ground*'): os.remove(f)
+idx.pop('p'); statics();ground()  # people are 3D now: see people3d.py
 json.dump(idx,open(OUT+'index.json','w'),separators=(',',':'),default=lambda o:o.item()); os.system(f'ls -la {OUT}')

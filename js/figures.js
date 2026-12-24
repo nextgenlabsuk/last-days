@@ -1,7 +1,7 @@
 // Real-time 3D people: skinned meshes that share the town's light, shadows and depth with the baked scenery.
 // Poses blend, so people turn, sit down, fall and get up smoothly instead of swapping pictures.
 import { COMMON, LIGHT } from './render.js'; import { FH } from './world.js';
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), NB = 17, ROWS = 160, RAD = Math.PI / 180;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), NB = 17, ROWS = 220, RAD = Math.PI / 180;
 const VERT = COMMON + `
 layout(location=0) in vec3 aP; layout(location=1) in float aM; layout(location=2) in vec4 aN; layout(location=3) in uvec4 aB; layout(location=4) in vec4 aW;
 uniform sampler2D uBones; uniform int uRow; uniform vec4 uPos; uniform vec3 uTurn; uniform vec2 uSquash; uniform vec3 uFlat;
@@ -12,7 +12,7 @@ void main(){
   vec3 p=(vec4(vR,1.)*B)*uTurn.z, n=vec4(aN.xyz,0.)*B; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
   if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p;
   vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w;
-  gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/200.,1.);
+  gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/260.,1.);
 }`;
 const FRAG = COMMON + LIGHT + `
 uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook; uniform vec3 uBase; in vec3 vR, vN, vP; in float vAO; flat in int vM; out vec4 o;

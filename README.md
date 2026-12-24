@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 3 of 6, the outbreak.** A small British town of 29 homes, a shop, cafe, pub, surgery, police station, school, warehouse and park, with 105 residents who run their own lives.
+**Status: phase 3 of 6, the outbreak.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -32,7 +32,7 @@ Everything below comes from the simulation. No person has a script.
 
 - **Decisions:** each resident scores the things they could do now by need, duty, time of day, personality, weather and ambition, then walks there and does it (utility AI, no AI service calls).
 - **Needs:** hunger, thirst, tiredness, stress, loneliness, boredom, grubbiness, plus illness and injury.
-- **Work and school:** 35 jobs in town with real shifts and workplaces. Others commute by car or bus. Small children are walked to school.
+- **Work and school:** 46 jobs in town with real shifts and workplaces. Others commute by car or bus. Small children are walked to school.
 - **Homes:** food runs out, so someone has to shop. Someone cooks and the household eats it.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
@@ -46,6 +46,7 @@ One random adult resident is bitten within the first few days. Every later case 
 - **Infection:** a bad bite takes 2 to 6 hours, a limb bite 8 to 24, and a scratch may not infect. Age and illness shorten it. Some people hide the bite.
 - **Fighting back:** depends on personality, weapon, health and who the attacker used to be. People freeze, run, fight, rescue others or shut the door on them.
 - **The town:** 999 calls, police, news, panic buying, looting, boarding up, car escapes and crashes, an evacuation bus, power and water failure, and a temporary army checkpoint. These respond to what has happened so far.
+- **The dead:** fast for the first couple of hours after turning, drawn to noise and to each other, and some get up again unless they are finished off with a gunshot.
 - **Under-16s** are never attacked or infected. They hide, get taken in, or are evacuated by bus.
 
 Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints one.

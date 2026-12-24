@@ -49,15 +49,15 @@ in vec2 vUV, vSP; flat in float vPage, vMode, vCut, vFade; flat in vec4 vTint; f
 void main(){
   vec2 uv=vUV/uAtlas; vec4 c; vec3 n,p; float D; int m=int(vMode+.5);
   if(vFade<.99){ivec2 q=ivec2(gl_FragCoord.xy)&3; float b=float((q.x*7+q.y*5+(q.x^q.y)*3)&15)/16.; if(b>=vFade) discard;}
-  if(m==5){ vec2 q=(vSP-vec2((vPos.x-vPos.y)*64.,(vPos.x+vPos.y)*32.-vPos.z*78.384))/vTint.w; float r=length(q); o=vec4(vTint.rgb*pow(max(0.,1.-r),2.2),0.); gl_FragDepth=1.-(vD.x+vExt.x+20.)/200.; return; }
+  if(m==5){ vec2 q=(vSP-vec2((vPos.x-vPos.y)*64.,(vPos.x+vPos.y)*32.-vPos.z*78.384))/vTint.w; float r=length(q); o=vec4(vTint.rgb*pow(max(0.,1.-r),2.2),0.); gl_FragDepth=1.-(vD.x+vExt.x+20.)/260.; return; }
   c=texture(uCol,vec3(uv,vPage));
-  if(m==3){ if(c.a<.01) discard; float s=(vSP.y+vPos.z*78.384)/32.; p=vec3((s+vSP.x/64.)*.5,(s-vSP.x/64.)*.5,vPos.z); o=vec4(shade(c.rgb*vTint.rgb,p,vec3(0,0,1),0.),c.a*vTint.a); gl_FragDepth=1.-(.61237*s+.5*vPos.z+.03+20.)/200.; return; }
+  if(m==3){ if(c.a<.01) discard; float s=(vSP.y+vPos.z*78.384)/32.; p=vec3((s+vSP.x/64.)*.5,(s-vSP.x/64.)*.5,vPos.z); o=vec4(shade(c.rgb*vTint.rgb,p,vec3(0,0,1),0.),c.a*vTint.a); gl_FragDepth=1.-(.61237*s+.5*vPos.z+.03+20.)/260.; return; }
   if(c.a<.5) discard;
   ivec3 tx=ivec3(ivec2(vUV),int(vPage+.5)); vec3 a=texelFetch(uAux,tx,0).rgb; if(uScale<.8) a=texture(uAux,vec3(uv,vPage)).rgb; D=vD.x+mix(vD.y,vD.z,a.b);
   float s=(vSP.y+156.767*D)/128.; p=vec3((s+vSP.x/64.)*.5,(s-vSP.x/64.)*.5,2.*(D-.61237*s));
   if(p.z>vCut) discard;
   vec2 e=(uScale>1.05?texture(uAux,vec3(uv,vPage)).rg:a.rg)*2.-1.; n=normalize(R*e.x+U*e.y+V*sqrt(max(0.,1.-dot(e,e))));
-  gl_FragDepth=1.-(D+vExt.x+20.)/200.;
+  gl_FragDepth=1.-(D+vExt.x+20.)/260.;
   if(m==4){ float g=vn(vec2(vSP.x*.02+vSP.y*.05,vSP.y*.012)); vec3 day=uGlassDay*(.55+.75*smoothstep(.45,.62,g)); vec3 warm=vec3(1.,.70,.36)*vExt.y; o=vec4(day*.55+warm*.62,mix(.42,.72,min(1.,vExt.y*1.4))); return; }
   float ta=uScale>1.05?texelFetch(uCol,tx,0).a:c.a, t=smoothstep(.72,.8,ta)*(1.-smoothstep(.84,.95,ta)); vec3 alb=mix(c.rgb,c.rgb*vTint.rgb*1.22,t);
   if(vTint.a>0.&&m==0) alb*=mix(vec3(1.),vTint.rgb,(1.-t)*vTint.a);
@@ -72,6 +72,15 @@ const GFS = COMMON + LIGHT + `
 uniform sampler2DArray uGround; in vec2 vSP; in vec3 vP; flat in float vL, vFade; out vec4 o;
 void main(){
   if(vFade<.99){ivec2 q=ivec2(gl_FragCoord.xy)&3; float b=float((q.x*7+q.y*5+(q.x^q.y)*3)&15)/16.; if(b>=vFade) discard;}
+  if(vL>95.){ float d=1.-(.61237*(vP.x+vP.y)+.5*vP.z+20.)/260.; gl_FragDepth=d; vec3 g=vec3(vP.xy,0.); vec4 L=texture(uLight,vec2(clamp(g.x/uMap.x,.002,.998),clamp(g.y/uMap.y,.002,.998)*.5));
+    if(vL>98.5){ // the river: slow current, broken sky, lamps stretched across the ripples
+      vec2 w=vP.xy; float t=uTime, a=vn(w*vec2(.55,1.5)+vec2(-t*.22,0.)), b=vn(w*vec2(1.7,4.6)+vec2(-t*.55,t*.06)), c2=vn(w*vec2(4.5,11.)+vec2(-t*1.1,-t*.1)); float r=a*.45+b*.35+c2*.2, bank=min(w.y-112.,126.-w.y);
+      vec3 n=normalize(vec3((b-.5)*.55+(c2-.5)*.4,(a-.5)*.5+(c2-.5)*.5,1.)); vec3 col=shade(mix(vec3(.075,.105,.095),vec3(.125,.145,.105),smoothstep(.0,3.5,3.5-bank)*.6+a*.4)*(.86+.28*b),g,vec3(0,0,1),0.);
+      float s=smoothstep(.30,.86,r); col+=uSky*vec3(.92,1.,1.04)*(.07+.20*s+.10*smoothstep(.60,.80,c2*.55+b*.45)); vec3 h=normalize(V+uSunDir); col+=uSunCol*pow(max(dot(n,h),0.),90.)*1.6*smoothstep(.7,.95,L.a); float ls=0.; vec3 lm=vec3(0.); for(int i=0;i<4;i++){ vec2 q=w-vec2(1.,1.)*(float(i)*.8-.4)+vec2((b-.5)*1.6,0.); lm+=texture(uLight,vec2(q.x/uMap.x,q.y/uMap.y*.5)).rgb; } col+=lm*.10*(.35+1.6*smoothstep(.45,.7,b*.6+c2*.4));
+      col+=(uSky+L.rgb)*.22*smoothstep(.16,.0,bank-.10*a)*smoothstep(.35,.6,c2); if(uWet>.3){ vec2 rc=floor(w*2.2), rf=fract(w*2.2)-.5; float ph=fract(t*1.3+h21(rc)*7.), rr=length(rf-(h21(rc+3.)-.5)*.5); col+=uSky*.35*uWet*smoothstep(.05,.0,abs(rr-ph*.45))*(1.-ph); } o=vec4(col*edge(clamp(w,vec2(-12.),uMap+12.)),1.); return; }
+    float u=vL>97.5||vL<96.5?vP.y:vP.x, z=vP.z; vec2 bk=vec2(u*1.1+step(.5,fract(z*1.67))*.5,z*3.33); vec2 f=fract(bk); float m=smoothstep(.0,.05,f.x)*smoothstep(1.,.95,f.x)*smoothstep(.0,.1,f.y)*smoothstep(1.,.9,f.y); vec3 al=mix(vec3(.13,.12,.11),vec3(.33,.31,.27)*(.78+.4*h21(floor(bk))),m);
+    if(vL<96.5) al=z>-.28?vec3(.24,.16,.10)*(.8+.4*vn(vec2(u*3.,z*20.))):vec3(.02,.025,.025); else if(vL>97.5){ float q=abs(fract((u-112.)/4.667)-.5)*4.667; float arch=-.16-.62*(1.-sqrt(max(0.,1.-q*q/4.0)))*1.0; if(q<1.95&&z<arch) al=vec3(.012,.016,.017); }
+    al*=mix(.45,1.,smoothstep(-.9,-.35,z)); al=mix(al,vec3(.07,.10,.05),.5*smoothstep(-.55,-.8,z)); o=vec4(shade(al,g,vL>97.5||vL<96.5?vec3(.95,0.,.3):vec3(0.,.95,.3),.1),1.); return; }
   vec3 a=texture(uGround,vec3(vSP.x/512.,(vSP.y+vP.z*78.384)/256.,vL)).rgb;
   float big=vn(vP.xy*.23)*.6+vn(vP.xy*.9+7.)*.4; bool out_=vL<5.||vL>11.5;
   if(out_) a*=vL<4.5?vec3(mix(.92,1.06,big)):mix(vec3(.80,.82,.80),vec3(1.14,1.11,1.02),big);
@@ -80,7 +89,7 @@ void main(){
   float wet=out_&&vP.z<.1?uWet:0.; a*=1.-.34*wet*(1.-.4*grass);
   vec3 c=shade(a,vP,vec3(0,0,1),0.);
   if(wet>.02&&grass<.5){ vec2 lu=vP.xy/uMap; vec3 L=texture(uLight,vec2(lu.x,lu.y*.5)).rgb; float pd=smoothstep(.60,.84,vn(vP.xy*.9+3.)*.75+vn(vP.xy*4.)*.25); float sp=.55+.45*vn(vec2(vSP.x*.30,vSP.y*.035)+uTime*.25); c+=(L*.75+uSky*.13)*wet*wet*(.22+.78*pd)*sp*edge(vP.xy); }
-  o=vec4(c,1.); gl_FragDepth=1.-(.61237*(vP.x+vP.y)+.5*vP.z+20.)/200.;
+  o=vec4(c,1.); gl_FragDepth=1.-(.61237*(vP.x+vP.y)+.5*vP.z+20.)/260.;
 }`;
 const PVS = `#version 300 es
 in vec2 aQ; out vec2 v; void main(){ v=aQ; gl_Position=vec4(aQ*2.-1.,0.,1.); }`;
