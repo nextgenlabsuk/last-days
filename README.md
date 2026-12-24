@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 3 of 6, the outbreak.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 4 of 6, long-term survival.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -22,7 +22,7 @@ Needs a browser with WebGL 2. It also works on any static host.
 | Follow someone | Tap them | Click them, `Esc` to stop |
 | Pause | Pause button | Space |
 
-**Residents** (top left) finds anyone by name, job or address, and lists recent happenings. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and restarting are under More. **Back to day 1** resets the same people to the first Monday; **New people** generates a different population. The town saves itself in your browser.
+**Residents** (top left) finds anyone by name, job or address, and also has tabs for events, survivor groups and weapons. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and restarting are under More. **Back to day 1** resets the same people to the first Monday; **New people** generates a different population. The town saves itself in your browser.
 
 Sound starts with your first tap or key press, because browsers do not allow it sooner. The speaker button mutes it and sound and music volumes are under More.
 
@@ -37,11 +37,11 @@ Everything below comes from the simulation. No person has a script.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
 
-**Not built yet:** long-term survival, starvation, settlements and trade (phase 4); the full event journal and statistics (phase 5). Births, ageing, money and crime are not simulated.
+**Not built yet:** the full event journal, statistics and filming controls (phase 5). Births, ageing, money and crime are not simulated.
 
 ## The outbreak
 
-Two or three random adult residents are bitten within the first few days. Every later case comes from someone being bitten or scratched, except that if the town contains it early, another resident may be bitten later.
+Two or three random adult residents are bitten within the first few days. Every later case comes from someone being bitten or scratched, except that if the town contains it early, another resident may be bitten later. Once the town has fallen, infected strangers and herds also wander in from outside.
 
 - **Infection:** a bad bite takes 2 to 6 hours, a limb bite 8 to 24, and a scratch may not infect. Age and illness shorten it. Some people hide the bite.
 - **Fighting back:** depends on personality, weapon, health and who the attacker used to be. People freeze, run, fight, rescue others or shut the door on them.
@@ -55,6 +55,20 @@ Two or three random adult residents are bitten within the first few days. Every 
 
 Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints one.
 
+## Afterwards
+
+Once the power, water and shops are gone, the people left have to keep themselves alive.
+
+- **Hunger and thirst** can kill adults. People haul river water, fish, search empty homes and grow vegetables, which take about three days here.
+- **Groups** form when people need each other. They vote for a leader, share supplies, take daily jobs and move somewhere stronger when a house is too small.
+- **Trust** in a leader depends on temperament, food, water and deaths. People fall out, walk out, split off or vote the leader down.
+- **Neighbours** trade what they have spare. A hungry group with a hard leader may raid instead, which can end in talk, theft or a fight.
+- **Wounds** need medicine. A bitten arm can sometimes be taken off in time.
+- **The dead** are buried in marked graves with the name of who lies there and who dug it.
+- **Under-16s** are fed first and never starve.
+
+How long people last varies a lot between towns: in ten 24-day test runs, between nobody and 23 were still alive.
+
 ## Layout
 
     index.html         page and interface
@@ -66,6 +80,7 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     js/traffic.js      cars and the bus
     js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
+    js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
     js/music.js        the generated piano and strings score
     js/sound.js        positional sound: what you hear depends on where the camera is
@@ -83,7 +98,7 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     pip install bpy OpenEXR opencv-python-headless pillow rectpack
     cd tools/bake
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py
+    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py && python camp.py
     python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
     python people3d.py
     python pack.py
