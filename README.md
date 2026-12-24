@@ -98,6 +98,17 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Getting out
+
+- **Roadblocks:** police close Harrowby Road and Kirkfield Road at the edge of town. Drivers may be turned back, try to ram it, or leave the car and walk.
+- **Jams:** an abandoned car stays where it stopped. The next one stops behind it, and so does a bus. Horns draw the dead.
+- **Evacuation buses** can crash, meet the dead on the road, get stuck behind abandoned cars, or have somebody on board who is hiding a bite. Everyone gets off where it stopped, and that road has no more buses.
+- **Cut off in the city:** some commuters never get back. Others walk home days later to find their family. A few are bitten on the way.
+- **Left behind:** a frightened household may drive off without somebody. It is remembered.
+- **Afterwards** the police give up and go, or are overrun. A weapon is left in the car.
+
+Children can be frightened or separated, but are never hurt. The setting is Getting out: Easy, Risky or Nearly shut. Only roads east are closed; cars can still leave to the west. The code is in `js/exodus.js`.
+
 ## Close fighting
 
 - **Grabs:** a lunge that lands is a hold, not an instant bite. There is a struggle, and the person gets loose, gets pulled free by somebody else, or gets bitten.
@@ -148,7 +159,7 @@ The start menu offers Continue, New simulation and Settings, with a copy of the 
 
 - **The dead:** how far they see (about 8 to 36 metres by day), hearing, speed, toughness, how long infection takes, and arrivals from outside town. These can be changed at any time.
 - **The people:** nerve, kindness and how readily they form groups. These shift everyone, and each person keeps their own character. They can be changed at any time.
-- **The town:** when the first bites happen, how many first cases, food, and guns. These are chosen when a simulation starts. Survivors from outside can be changed at any time.
+- **The town:** when the first bites happen, how many first cases, food, and guns. These are chosen when a simulation starts. Getting out and Survivors from outside can be changed at any time.
 
 Presets: Normal, Slow burn, Nightmare, Dog eat dog, Quiet town (no outbreak). The choices are saved with the town. Every setting changes a number the simulation already uses, listed in `js/rules.js`.
 
@@ -180,6 +191,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/exodus.js       roadblocks, jams, evacuation buses and people walking home
     js/fights.js       grabs, shoves, stamina, holding doors and crawlers
     js/haul.js         food running out, the dead building up, and buildings full of them
     js/season.js       weather, temperature, snow, short days and what the cold does to people
