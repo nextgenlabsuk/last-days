@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 6 of 6, expansion: winter, the countryside and the long haul.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 6 of 6, expansion: winter, the countryside, the long haul and a working farm.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -77,6 +77,15 @@ The **Events** box keeps the last 200 things that happened, newest at the top. T
 
 Whoever you are following shows as a faint outline when something is in front of them.
 
+## The farm
+
+- **Wheat** grows in the two big fields south of Farm Lane: bare soil, shoots, tall, ripe, then cut stubble. It takes about a week, less with rain or watering. Hard frost kills young wheat and deep snow flattens ripe wheat.
+- **Work** is done strip by strip: digging, sowing, watering, cutting with a scythe, then carrying the crop to the barn or home. Each has its own movement.
+- **The tractor** ploughs the second field while the farmer is alive to drive it.
+- **Survivors** near enough and hungry enough come for the wheat. If somebody lives at the farm they may get caught, and it sours things between the groups.
+
+The code is in `js/farm.js`.
+
 ## The long haul
 
 - **Food** goes off about a day after the power fails, sooner in warm weather. What is left in empty buildings spoils a little every day. People eat less when supplies are low.
@@ -92,7 +101,7 @@ The code is in `js/haul.js`.
 The three roads carry on east out of town, about 90 metres each, between dry stone walls.
 
 - **Harrowby Road, Farm Lane and Kirkfield Road** lead past fields, two woods, a footpath, the river bank and a lay-by. Harrowby and Kirkfield themselves are not built; the fingerposts point off the map.
-- **Mill Farm** stands empty, with food, firewood and a gun cabinet. Groups can move in and live there.
+- **Mill Farm** has food, firewood and a gun cabinet. In new towns a couple called Thackray live and work there. Groups can move in later.
 - **People** walk out there in peacetime, drive out on it, crash on it, and leave town on foot along it.
 - **Herds** and strays now mostly come down these roads, so they can be seen before they reach town.
 
@@ -143,6 +152,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/traffic.js      cars and the bus
     js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
+    js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/haul.js         food running out, the dead building up, and buildings full of them
     js/season.js       weather, temperature, snow, short days and what the cold does to people
@@ -171,7 +181,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     pip install bpy OpenEXR opencv-python-headless pillow rectpack
     cd tools/bake
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
-    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py && python camp.py
+    python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py && python camp.py && python country.py && python farm.py
     python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
     # the MakeHuman system clothes, shoes and hair named in wardrobe.py go in tools/bake/mhc/ (npm package makehuman-data has them)
     python wardrobe.py && python people3d.py
