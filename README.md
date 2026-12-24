@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 6 of 6, expansion: winter and the countryside.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 6 of 6, expansion: winter, the countryside and the long haul.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -71,11 +71,21 @@ Once the power, water and shops are gone, the people left have to keep themselve
 - **The dead** are buried in marked graves with the name of who lies there and who dug it.
 - **Under-16s** are fed first and never starve.
 
-How long people last varies a lot between towns: in ten 24-day test runs, between nobody and 23 were still alive.
+How long people last varies a lot between towns: in 13 test runs on normal settings, between nobody and 21 were still alive after two weeks.
 
 The **Events** box keeps the last 200 things that happened, newest at the top. Tap one to go there. It can be made bigger, hidden, or cut down to big news only.
 
 Whoever you are following shows as a faint outline when something is in front of them.
+
+## The long haul
+
+- **Food** goes off about a day after the power fails, sooner in warm weather. What is left in empty buildings spoils a little every day. People eat less when supplies are low.
+- **The dead** keep coming. Strays and herds build up for about two weeks, and herds get bigger.
+- **Buildings full of the dead:** strangers who hid together can all turn. They stand still in the dark until something disturbs them.
+- **Ammunition and medicine** are scarcer. People who last get better at fighting.
+- **The long haul** setting makes all of this easier or brutal.
+
+The code is in `js/haul.js`.
 
 ## The countryside
 
@@ -134,6 +144,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
+    js/haul.js         food running out, the dead building up, and buildings full of them
     js/season.js       weather, temperature, snow, short days and what the cold does to people
     js/tracks.js       footprints and tyre marks in the snow
     js/rules.js        every setting, its presets and the numbers behind them
