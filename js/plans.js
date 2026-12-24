@@ -1,10 +1,11 @@
 // Floor plans and the town map. Pure data.
 // rooms: [id, x0,y0,x1,y1, floor, wall]; doors: [axis,x,y,kind?]; wins/shops: [axis,x,y]; axis h = north edge of tile, v = west edge
 // things: [sprite_rot, x, y]  rot 0 faces south, 1 east, 2 north, 3 west
-export const W = 124, H = 190;
+export const TOWN = 124, W = 212, H = 190; // the town is the first 124 m; past that is open country
 export const ALDER = 29, MILL = 82, WHARF = 153, STN = 61, RW = 6, RIVER = [112, 126], ROADS = [[ALDER, 'Alder Road'], [MILL, 'Mill Lane'], [WHARF, 'Wharf Road']];
 export const sideOf = y => y > 119 ? 1 : 0, roadOf = y => y < 58 ? ALDER : y < 119 ? MILL : WHARF;
-export const streetOf = (x, y) => { if (y >= RIVER[0] - .5 && y <= RIVER[1] + .5) return x < 3 ? 'the footbridge' : 'Station Bridge'; for (const [r, n] of ROADS) if (y > r - 4 && y < r + RW + 4) return n; return y > RIVER[0] - 3 && y < RIVER[1] + 3 ? 'the riverside' : x > STN - 4 && x < STN + RW + 4 ? 'Station Street' : ROADS.find(q => q[0] === roadOf(y))[1]; };
+export const COUNTRY = [[ALDER, 'Harrowby Road', 'Harrowby'], [MILL, 'Farm Lane', 'the farms'], [WHARF, 'Kirkfield Road', 'Kirkfield']];
+export const streetOf = (x, y) => { if (x > TOWN + 1) { for (const [r, n] of COUNTRY) if (y > r - 3 && y < r + RW + 3) return n; return y > RIVER[0] - 5 && y < RIVER[1] + 5 ? 'the riverbank' : x > 168 && y < 27 ? 'Low Wood' : x > 176 && y > 162 ? 'Carr Wood' : 'the fields'; } if (y >= RIVER[0] - .5 && y <= RIVER[1] + .5) return x < 3 ? 'the footbridge' : 'Station Bridge'; for (const [r, n] of ROADS) if (y > r - 4 && y < r + RW + 4) return n; return y > RIVER[0] - 3 && y < RIVER[1] + 3 ? 'the riverside' : x > STN - 4 && x < STN + RW + 4 ? 'Station Street' : ROADS.find(q => q[0] === roadOf(y))[1]; };
 // // north/west edge of each 6 m road
 const HOME = {
   A: { w: 10, d: 8, ridge: 'x', stair: [4, 4], front: 'S',
@@ -79,3 +80,7 @@ pub('surgery', 71, 66, 'render', 'Mill Lane Surgery', [70, 63, 85, 80], [76.6, 8
 PLACES.push({ kind: 'park', name: 'Alder Park', bld: -1, rect: [70, 38, 100, 62], gate: [84.6, 36.4], side: 0 });
 pub('stores', 71, 137, 'brick', 'Wharf Stores', [70, 133, 87, 151], [77.6, 151.6], [4, 9]); pub('cafe', 89, 141, 'brick', 'Bridge Fish Bar', [87, 137, 97, 151], [92.6, 151.6], [3.5, 5], { roof: 'slate' }); pub('pub', 99, 141, 'render', 'The Ferryman', [97, 135, 113, 151], [104.6, 151.6], [8.6, 5], { home: 1, roof: 'slate' });
 pub('depot', 104, 165, 'render', "Kirk's Garage", [102, 161, 122, 181], [107.6, 160.4], [10, 9]); PLACES.push({ kind: 'park', name: 'Riverside Green', bld: -1, rect: [70, 128, 123, 133], gate: [84.6, 127.4], side: 1 });
+// Out of town: an empty farmhouse and its barn. Added last, so nothing in the town changes its number.
+BLD.push({ x: 150, y: 67, w: 10, d: 8, plan: join([shift(HOME.A, 0, undefined)]), ridge: 'x', front: 'S', ext: 'buff', ext2: 'buff', roof: 'slate', label: 'Mill Farm', style: 4, pub: 'farm' });
+BLD.push({ x: 166, y: 66, w: 14, d: 8, plan: join([shift({ g: { rooms: [['barn', 0, 0, 14, 8, 'dirt', 'white']], doors: [['h', 5, 8, 'back'], ['h', 6, 8, 'back'], ['v', 0, 3, 'back']], wins: [['h', 10, 8], ['h', 3, 0], ['h', 10, 0]], things: [['bale_0', 1.4, 1.3], ['bale_0', 3.2, 1.3], ['bale_0', 5, 1.3], ['bale_1', 12.7, 1.4], ['bale_1', 11.2, 1.4], ['workbench_0', 8, .5], ['rack_0', 2.4, 6.6], ['pallet_0', 12.8, 6.4], ['pallet_0', 11.4, 6.6], ['drum_0', 9.4, 5.2]] } }, 0, undefined)]), ridge: 'x', front: 'S', ext: 'board', ext2: 'board', roof: 'brown', label: 'The barn at Mill Farm', style: 0, pub: 'farm', barn: 1 });
+PLACES.push({ kind: 'farm', name: 'Mill Farm', bld: BLD.length - 2, rect: [146, 58, 186, 80], gate: [155.5, 80.6], side: 0, late: 1 });
