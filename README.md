@@ -24,7 +24,7 @@ Needs a browser with WebGL 2. It also works on any static host.
 
 **Residents** (top left) finds anyone by name, job or address, and lists recent happenings. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and restarting are under More. **Back to day 1** resets the same people to the first Monday; **New people** generates a different population. The town saves itself in your browser.
 
-Sound starts with your first tap or key press, because browsers do not allow it sooner. The speaker button mutes it and the volume is under More.
+Sound starts with your first tap or key press, because browsers do not allow it sooner. The speaker button mutes it and sound and music volumes are under More.
 
 ## What is real
 
@@ -60,6 +60,8 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     js/nav.js          pathfinding and walking
     js/traffic.js      cars and the bus
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
+    js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
+    js/music.js        the generated piano and strings score
     js/sound.js        positional sound: what you hear depends on where the camera is
     js/synth.js        generates every sound effect from scratch (no recordings)
     js/lighting.js     lamps, daylight indoors, sun shadows
@@ -77,7 +79,10 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     git clone --depth 1 https://github.com/makehumancommunity/makehuman
     python flat.py && python build.py && python props.py props && python props.py green && python cars.py && python civic.py
     python people.py c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 c16 c17 z0 z1 z2 z3 z4 z5 z6 z7
+    python people3d.py
     python pack.py
+
+`people3d.py` writes the skinned people (`art/people.bin`). The older sprite versions of people that `people.py` and `pack.py` also make are no longer used.
 
 Run `node used-sprites.mjs` before `pack.py` if the town uses new sprites.
 
