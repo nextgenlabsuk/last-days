@@ -4,18 +4,19 @@ import { COMMON, LIGHT } from './render.js'; import { FH } from './world.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), NB = 17, ROWS = 220, RAD = Math.PI / 180;
 const VERT = COMMON + `
 layout(location=0) in vec3 aP; layout(location=1) in float aM; layout(location=2) in vec4 aN; layout(location=3) in uvec4 aB; layout(location=4) in vec4 aW; layout(location=5) in float aL; layout(location=6) in vec2 aU;
-uniform sampler2D uBones; uniform int uRow; uniform vec4 uPos; uniform vec3 uTurn; uniform vec2 uSquash; uniform vec3 uFlat;
+uniform sampler2D uBones; uniform int uRow; uniform vec4 uPos; uniform vec3 uTurn, uEye; uniform vec4 uCoat; uniform vec2 uSquash; uniform vec3 uFlat;
 out vec3 vR, vN, vP; out float vAO; flat out int vM; flat out int vL; out vec2 vU;
 mat3x4 bone(uint i){ int x=int(i)*3; return mat3x4(texelFetch(uBones,ivec2(x,uRow),0),texelFetch(uBones,ivec2(x+1,uRow),0),texelFetch(uBones,ivec2(x+2,uRow),0)); }
 void main(){
   vR=aP*4.; vM=int(aM+.5); vL=int(aL+.5); vU=aU; vAO=aN.w*.5+.5; mat3x4 B=bone(aB.x)*aW.x+bone(aB.y)*aW.y+bone(aB.z)*aW.z+bone(aB.w)*aW.w;
-  vec3 p=(vec4(vR,1.)*B)*uTurn.z, n=vec4(aN.xyz,0.)*B; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
+  vec3 q=vR; if(uCoat.x>0.&&vM>2&&vM<6){ float hem=uEye.z*uCoat.y; q+=aN.xyz*uCoat.z*smoothstep(hem-.012,hem+.006,vR.z)*(1.+.7*smoothstep(uEye.z*.62,hem,vR.z)); } else if(uCoat.w>0.&&vM==2&&vR.z>uEye.z+.03) q+=aN.xyz*.010;
+  vec3 p=(vec4(q,1.)*B)*uTurn.z, n=vec4(aN.xyz,0.)*B; mat2 T=mat2(uTurn.x,uTurn.y,-uTurn.y,uTurn.x); p.xy=T*p.xy; n.xy=T*n.xy; vN=n;
   if(uFlat.z>0.){ p.xy-=uFlat.xy*max(p.z,0.); p.z=.014; } p+=uPos.xyz; vP=p;
   vec2 s=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384), c=(s-uCam)*uScale/uView*2.; float D=.61237*(p.x+p.y)+.5*p.z+uPos.w;
   gl_Position=vec4(c.x,-c.y,1.-2.*(D+20.)/260.,1.);
 }`;
 const FRAG = COMMON + LIGHT + `
-uniform float uCutA, uGhost; uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook; uniform vec3 uBase; in vec3 vR, vN, vP; in float vAO; flat in int vM; flat in int vL; in vec2 vU; out vec4 o; uniform sampler2DArray uWear;
+uniform float uCutA, uGhost; uniform vec3 uPal[6], uEye; uniform vec4 uKind, uLook, uCoat; uniform vec3 uBase; in vec3 vR, vN, vP; in float vAO; flat in int vM; flat in int vL; in vec2 vU; out vec4 o; uniform sampler2DArray uWear;
 float n3(vec3 p){ return vn(p.xy+p.z*1.7)*.5+vn(p.yz*1.03+p.x*1.3+9.)*.5; }
 float ell(vec2 d, vec2 r, float s){ return 1.-smoothstep(1.-s,1.+s,length(d/r)); }
 vec3 dead(vec3 s, vec3 p, float seed){ float l=dot(s,vec3(.3,.59,.11)); vec3 c=mix(vec3(l)*vec3(.88,.93,.78),s,.22)*.92; float m=n3(p*9.+seed*3.); c=mix(c,l*vec3(.50,.47,.52),smoothstep(.50,.78,m)*.75); c=mix(c,l*vec3(.78,.74,.42),smoothstep(.50,.25,m)*.35);
@@ -26,9 +27,13 @@ void main(){
   if(uLook.w>0.&&vR.z<uLook.w) discard;                                   // under the covers
   vec3 T=vec3(.5,.5,.5); float detail=1.; if(vL<30){ T=texture(uWear,vec3(vU.x,1.-vU.y,float(vL))).rgb; if(vL>10&&T.g<uCutA) discard; detail=T.r*2.; }
   vec3 n=normalize(vN); if(vL<11){ vec3 d1=dFdx(vP), d2=dFdy(vP); vec2 u1=dFdx(vU), u2=dFdy(vU); vec3 p2=cross(d2,n), p1=cross(n,d1), tt=p2*u1.x+p1*u2.x, bb=p2*u1.y+p1*u2.y; float iv=inversesqrt(max(max(dot(tt,tt),dot(bb,bb)),1e-20)); vec2 q=(T.gb-.502)*2.6; n=normalize(n+tt*iv*q.x+bb*iv*q.y); }
-  if(dot(n,V)<0.) n=-n; float px=length(fwidth(vR)), fine=1.-smoothstep(.004,.014,px); vec3 a; float gloss=0., rough=0.; int m=vM;
+  if(dot(n,V)<0.) n=-n; float px=length(fwidth(vR)), fine=1.-smoothstep(.004,.014,px); vec3 a; float gloss=0., rough=0.; int m=vM; float hem=uEye.z*uCoat.y, cax=abs(vR.x); bool coat=uCoat.x>0.&&((m>2&&m<6&&vR.z>hem)||(m==1&&cax>.17&&cax<uCoat.x&&vR.z<uEye.z-.16&&vR.z>uEye.z*.5)), hat=uCoat.w>0.&&m==2&&vR.z>uEye.z+.030+.012*step(uEye.y+.05,vR.y);
   float hs=uLook.z, blot=n3(vR*7.+seed), spots=n3(vR*23.+seed*3.);
-  if(m==1||(m==2&&vL>30&&uEye.y-vR.y>.004&&vR.z<uEye.z)){
+  if(hat){ vec3 wool=fract(seed*3.7)<.35?uPal[4]*.9+.03:fract(seed*3.7)<.6?vec3(.30,.09,.08):fract(seed*3.7)<.8?vec3(.10,.15,.22):vec3(.33,.31,.27); float rib=.5+.5*sin(atan(vR.x,vR.y-uEye.y-.09)*46.); a=wool*mix(.9,.72+.42*rib,fine); a*=mix(1.,.80,smoothstep(.034,.028,abs(vR.z-uEye.z-.052)-.0)*step(vR.z,uEye.z+.066)); }
+  else if(coat){ a=uPal[4]*.92+.012; float puff=step(.45,fract(seed*4.3)), z=fract(vR.z*13.5), fold2=n3(vec3(vR.xy*11.,vR.z*6.+seed)); if(puff>.5){ float e=min(z,1.-z); a*=mix(.62,1.06,smoothstep(.0,.20,e)); n=normalize(n+U*(z-.5)*.75); gloss=.05; } else a*=mix(1.,.86+.28*vn(vec2(vR.x*300.+vR.y*230.,vR.z*340.)),fine); a*=mix(.84,1.08,fold2);
+    if(cax<.006+px&&vR.y<uEye.y+.1) a*=.45; a*=1.-.35*smoothstep(.012,.0,vR.z-hem); if(vR.z>uEye.z-.205&&cax<.12) a*=.78; a=mix(a,vec3(dot(a,vec3(.3,.59,.11)))*vec3(.92,.86,.74),.42*zed); }
+  else if(uCoat.x>0.&&m==1&&vR.z<uEye.z*.5&&cax<.30){ a=uPal[3]*.45+.012; a*=mix(1.,.85+.3*vn(vec2(vR.x*300.+vR.y*230.,vR.z*340.)),fine); }
+  else if(m==1||(m==2&&vL>30&&uEye.y-vR.y>.004&&vR.z<uEye.z)){
     a=uPal[0]*vec3(.90,.865,.84); vec2 d=vec2(abs(vR.x)-uEye.x,vR.z-uEye.z)/hs; float mz=(vR.z-uEye.z)/hs+.0705, ax=abs(vR.x)/hs; bool face=vR.y<uEye.y+.026*hs&&vR.z>uEye.z-.14*hs; float s=.12+px*90.;
     a=mix(a,dead(uPal[0],vR,seed),smoothstep(.45,.95,zed)); a*=mix(.94,1.05,n3(vR*40.)); 
     if(face){
@@ -102,7 +107,7 @@ export class Figures {
   begin(dt, speed) { this.L.length = 0; this.dt = dt; this.sp = speed; if ((this.gc = (this.gc || 0) + 1) % 600 === 0) for (const [k, s] of this.st) if (s.seen < this.gc - 900) this.st.delete(k); }
   /* which clip, and how far through it */
   clip(b, s) {
-    const gun = b.weapon?.gun, long = b.weapon?.s === 'long', cz = this.J.clips; if (!b.zombie) { if (b.act?.k === 'board' && b.state === 'act' || b.act?.k === 'breakup' && b.state === 'act') { const q = s.t * 1.7 % 1; return ['hammer', q < .62 ? 0 : 1, q < .62 ? 1 : 0, q < .62 ? Math.max(0, (q - .42) / .2) ** 2 : (q - .62) / .38]; } if (b.anim === 'argue' && b.foe && gun && !(b.grab > 0)) return ['aim', 0, 0, 0]; if (b.anim === 'idle' && long && !(b.freeze > 0) && b.armed_) return ['carry', 0, 0, 0]; }
+    const gun = b.weapon?.gun, long = b.weapon?.s === 'long', cz = this.J.clips; if (!b.zombie) { if (b.act?.k === 'board' && b.state === 'act' || ['breakup', 'chop', 'smash'].includes(b.act?.k) && b.state === 'act') { const q = s.t * 1.7 % 1; return ['hammer', q < .62 ? 0 : 1, q < .62 ? 1 : 0, q < .62 ? Math.max(0, (q - .42) / .2) ** 2 : (q - .62) / .38]; } if (b.anim === 'argue' && b.foe && gun && !(b.grab > 0)) return ['aim', 0, 0, 0]; if (b.anim === 'idle' && long && !(b.freeze > 0) && b.armed_) return ['carry', 0, 0, 0]; }
     const t = s.t, C = this.J.clips; const seq = (n, L, rate) => { const q = t * rate, i = Math.floor(q), f = clamp((q - i - .72) / .28); return [n, L[i % L.length], L[(i + 1) % L.length], f * f * (3 - 2 * f)]; }, cyc = (n, ph) => { const c = C[n][1], q = (ph % 1) * c, i = Math.floor(q); return [n, i % c, (i + 1) % c, q - i]; };
     if (b.zombie) return b.anim === 'walk' ? cyc('zwalk', s.dist / .95) : b.anim === 'atk' ? cyc('zatk', t * .85) : b.anim === 'eat' ? seq('zeat', [0, 1], 1.5) : b.anim === 'dead' ? ['dead', b.fr || 0, b.fr || 0, 0] : seq('zidle', [0, 1, 0, 2], .5);
     switch (b.anim) { case 'walk': return b.act?.run || b.act?.play || b.foe ? cyc('run', s.dist / 2.35) : cyc('walk', s.dist / 1.36); case 'dead': return ['dead', b.fr || 0, b.fr || 0, 0]; case 'use': return seq('use', [0, 1], 1.7); case 'talk': return Math.floor(t * .8) % 3 ? ['talk', 0, 0, 0] : seq('idle', [0, 1], .4); case 'argue': return b.foe || b.grab > 0 ? cyc('fight', t * 1.25) : Math.floor(t * 1.8) % 3 ? ['argue', 0, 0, 0] : ['talk', 0, 0, 0]; case 'sit': return ['sit', 0, 0, 0]; case 'sitw': return seq('sitw', [0, 0, 0, 1], .9); case 'sleep': return ['sleep', 0, 0, 0]; default: return b.freeze > 0 || b.act?.on === 'Hiding' && b.state === 'act' ? ['hide', 0, 0, 0] : seq('idle', [0, 0, 1, 0, 2], .35); }
@@ -126,7 +131,7 @@ export class Figures {
   }
   draw(common, k) {
     if (!this.ready || !this.L.length) return; const gl = this.gl, u = common(this.p); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.wt); gl.uniform1i(u.uWear, 7); gl.uniform1f(u.uCutA, k > 1 ? .42 : .3); gl.uniform1i(u.uBones, 3); gl.uniform3f(u.uFlat, 0, 0, 0); const near = k > .8 && this.L.length <= 30 || k > 1.5, H = this.hex ??= new Map(), rgb = h => { let v = H.get(h); if (!v) { const n = parseInt(h.slice(1), 16); H.set(h, v = [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]); } return v; }, P = new Float32Array(18); this.tris = 0;
-    const paint = p => { this.place(u, p); ['skin', 'hair', 'top', 'bottom', 'jacket', 'shoes'].forEach((n, i) => P.set(rgb(p.pal[n]), i * 3)); const B = p.B, e = B.eye, id = p.id || 0; gl.uniform3fv(u.uPal, P); gl.uniform3f(u.uPos2, p.x, p.y, p.z); gl.uniform3f(u.uEye, ...e); gl.uniform4f(u.uKind, p.zed || 0, (id * .6180339) % 1 * 10 + .1, B.beard && id % 3 !== 1 ? B.beard : 0, p.fade ?? 1); gl.uniform4f(u.uLook, p.look, p.blink, (B.top - e[2]) / .118, p.cut); gl.uniform3f(u.uBase, ...EYES[p.dark ? id % 2 * 3 : id % 4]); this.tris += this.mesh(B.lod[near ? 0 : 1], id, p.vest); if (p.held && !p.cut && p.blink) { const w = this.prop(B, p.held); gl.bindVertexArray(w.vao); gl.drawElements(gl.TRIANGLES, w.c, gl.UNSIGNED_SHORT, 0); } };
+    const paint = p => { this.place(u, p); ['skin', 'hair', 'top', 'bottom', 'jacket', 'shoes'].forEach((n, i) => P.set(rgb(p.pal[n]), i * 3)); const B = p.B, e = B.eye, id = p.id || 0; gl.uniform3fv(u.uPal, P); gl.uniform3f(u.uPos2, p.x, p.y, p.z); gl.uniform3f(u.uEye, ...e); gl.uniform4f(u.uCoat, p.coat ? .60 : 0, id % 3 ? .47 : .33, .016, p.coat > 1 ? 1 : 0); gl.uniform4f(u.uKind, p.zed || 0, (id * .6180339) % 1 * 10 + .1, B.beard && id % 3 !== 1 ? B.beard : 0, p.fade ?? 1); gl.uniform4f(u.uLook, p.look, p.blink, (B.top - e[2]) / .118, p.cut); gl.uniform3f(u.uBase, ...EYES[p.dark ? id % 2 * 3 : id % 4]); this.tris += this.mesh(B.lod[near ? 0 : 1], id, p.vest); if (p.held && !p.cut && p.blink) { const w = this.prop(B, p.held); gl.bindVertexArray(w.vao); gl.drawElements(gl.TRIANGLES, w.c, gl.UNSIGNED_SHORT, 0); } };
     gl.uniform1f(u.uGhost, 0); const q = this.focus != null && this.L.find(p => p.key === this.focus); for (const p of this.L) if (p !== q) paint(p);
     if (q) { if (!q.cut) { gl.uniform1f(u.uGhost, 1); gl.depthFunc(gl.GREATER); gl.depthMask(false); paint(q); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.uniform1f(u.uGhost, 0); } paint(q); } // seen through whatever is in the way
   }
