@@ -2,7 +2,7 @@
 
 An autonomous zombie apocalypse world simulator. You watch; the people living there are the story.
 
-**Status: phase 4 of 6, long-term survival.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
+**Status: phase 5 of 6, story and filming.** A small British town on both banks of a river: 44 homes, two shops, two pubs, a cafe, a fish bar, surgery, police station, school, warehouse, garage and two greens, joined by a road bridge and a footbridge, with 163 residents who run their own lives.
 
 ## Run it
 
@@ -21,6 +21,8 @@ Needs a browser with WebGL 2. It also works on any static host.
 | Look inside a house | Tap it (downstairs, upstairs, outside) | Click it |
 | Follow someone | Tap them | Click them, `Esc` to stop |
 | Pause | Pause button | Space |
+| Director camera | Film button, Director | `C` |
+| Hide all buttons | Film button, Hide buttons | `H`, `Esc` to leave |
 
 **Residents** (top left) finds anyone by name, job or address, and also has tabs for events, survivor groups and weapons. **Life** on a person's card shows their needs, personality, relationships and memories. Skipping ahead, weather, cutaways and restarting are under More. **Back to day 1** resets the same people to the first Monday; **New people** generates a different population. The town saves itself in your browser.
 
@@ -37,7 +39,7 @@ Everything below comes from the simulation. No person has a script.
 - **Relationships:** every pair of people who have met has a history. Talking, comforting and arguing change it. People become friends, fall out, get together and split up.
 - **Memories:** important events stay, trivial ones fade. They start with a generated past that matches their family, job and friends.
 
-**Not built yet:** the full event journal, statistics and filming controls (phase 5). Births, ageing, money and crime are not simulated.
+**Not built yet:** phase 6, expansion. Births, ageing, money and crime are not simulated.
 
 ## The outbreak
 
@@ -69,6 +71,20 @@ Once the power, water and shops are gone, the people left have to keep themselve
 
 How long people last varies a lot between towns: in ten 24-day test runs, between nobody and 23 were still alive.
 
+## Stories and numbers
+
+- **Story**, on a person's card, is everything that has happened to them, day by day, with the people involved linked. It can be copied as text.
+- **Town** (top of the screen) has the population over time, causes of death and records, a town diary, and the people with the most in their stories so far.
+
+Every line is something the simulation did. Nothing is added for effect. Towns saved before phase 5 only have their recent history.
+
+## Filming
+
+- **Director** picks shots by itself from whatever is going on, follows fights and big events, and shows ordinary life when it is quiet. It never causes anything. "Slow it down" drops to normal speed during action.
+- **Move** plays a smooth camera move between two views you set, over 5 to 40 seconds.
+- **Frame** crops to 16:9, 9:16 or 2.39:1. **Captions** name people and events in the picture.
+- **Record** saves a video with sound, without the buttons, for up to 5 minutes. It is made on the device and nothing is uploaded. MP4 where the browser supports it, otherwise WebM.
+
 ## Layout
 
     index.html         page and interface
@@ -81,6 +97,10 @@ How long people last varies a lot between towns: in ten 24-day test runs, betwee
     js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
+    js/chronicle.js    the permanent record: events, personal journals, hourly counts
+    js/book.js         story, diary and numbers screens
+    js/director.js     automatic camera and planned moves
+    js/recorder.js     video recording, framing and captions
     js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
     js/music.js        the generated piano and strings score
     js/sound.js        positional sound: what you hear depends on where the camera is
