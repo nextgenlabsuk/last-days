@@ -98,6 +98,17 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Close fighting
+
+- **Grabs:** a lunge that lands is a hold, not an instant bite. There is a struggle, and the person gets loose, gets pulled free by somebody else, or gets bitten.
+- **Knocked down:** people caught off guard, outnumbered or worn out can end up on the ground, which is harder to get out of.
+- **Shoves and knockdowns:** breaking free pushes them back. Heavy blows can put them on the floor for a moment.
+- **Stamina:** running, struggling and swinging use it up; rest brings it back. Tired people run slower, fight worse and fall back. It is on the Life card once the outbreak has started.
+- **Doors:** when the dead hammer on an outside door, somebody brave enough inside may hold it shut. It lasts longer, until they tire or it breaks and throws them back.
+- **Crawlers:** one whose legs are ruined keeps coming on its front. Slow, easy to miss, and it goes for the ankles.
+
+Under-16s are still never grabbed or hurt. The code is in `js/fights.js`.
+
 ## Survivors from outside
 
 Once the town has fallen, people start walking in from Harrowby and Kirkfield, alone, in pairs, as families or as friends, by day.
@@ -169,6 +180,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/fights.js       grabs, shoves, stamina, holding doors and crawlers
     js/haul.js         food running out, the dead building up, and buildings full of them
     js/season.js       weather, temperature, snow, short days and what the cold does to people
     js/tracks.js       footprints and tyre marks in the snow
