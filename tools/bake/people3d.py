@@ -90,11 +90,14 @@ def runpose(t):
 FIGHT=[pose(hips=euler(4,0,-18),chest=euler(6,0,-34),head=euler(4,0,-8),uaR=(-.5,.35,.75),laR=(.1,-.1,1),haR=(.05,-.3,1),uaL=(.25,-.8,-.6),laL=(-.3,-.8,.4),ulL=(.1,-.3,-1),llL=(.02,.1,-1),ulR=(-.14,.3,-1),llR=(-.03,.45,-1)),
  pose(hips=euler(8,0,8),chest=euler(18,0,16),head=euler(2,0,6),uaR=(-.05,-1,.15),laR=(.15,-1,-.1),haR=(.1,-1,-.2),uaL=(.4,-.1,-.9),laL=(-.1,-.8,-.4),ulL=(.1,-.5,-1),llL=(.02,.15,-1),ulR=(-.12,.35,-1),llR=(-.03,.5,-1)),
  pose(hips=euler(8,0,14),chest=euler(24,0,30),head=euler(-4,0,4),uaR=(.25,-.7,-.7),laR=(.5,-.6,-.6),haR=(.4,-.4,-.8),uaL=(.45,.1,-.8),laL=(0,-.6,-.7),ulL=(.1,-.45,-1),llL=(.02,.15,-1),ulR=(-.12,.3,-1),llR=(-.03,.45,-1))]
+AIM=pose(hips=euler(3,0,-14),chest=euler(7,0,-24),head=euler(6,0,12),uaR=(-.10,-1,-.30),laR=(.16,-1,.16),haR=(.08,-1,.02),uaL=(.05,-1,-.38),laL=(-.42,-1,.12),haL=(-.35,-1,.05),ulL=(.10,-.28,-1),llL=(.02,.08,-1),ulR=(-.12,.24,-1),llR=(-.03,.32,-1))
+CARRY=pose(chest=euler(2,0,-6),head=euler(3,0,6),uaR=(-.16,-.10,-1),laR=(.16,-1,-.18),haR=(.35,-1,.1),uaL=(.14,-.35,-1),laL=(-.40,-1,.10),haL=(-.4,-1,.1))
+HAMMER=[pose(chest=euler(4,0,-14),head=euler(-2,0,4),uaR=(-.30,-.55,.55),laR=(.05,-.45,1),haR=(.05,-.6,.8),uaL=(.12,-1,.05),laL=(-.10,-1,.30),haL=(0,-1,.2)),pose(chest=euler(9,0,8),head=euler(4,0,0),uaR=(-.10,-1,.12),laR=(.10,-1,.20),haR=(.05,-1,.0),uaL=(.12,-1,.05),laL=(-.10,-1,.30),haL=(0,-1,.2))]
 HIDE=pose(hips=euler(10),chest=euler(34),head=euler(20),uaL=(.2,-.7,-.7),uaR=(-.2,-.7,-.7),laL=(-.5,-.6,.5),laR=(.5,-.6,.5),ulL=(.16,-1,-.25),ulR=(-.16,-1,-.25),llL=(.02,.55,-1),llR=(-.02,.55,-1))
 def clips(i):
     old=i in(2,3); C={}
     C['walk']=[(walkpose(f/10,arm=12 if old else 20,lean=9 if old else 3,amp=.75 if old else 1),None) for f in range(10)]; C['run']=[(runpose(f/12),None) for f in range(12)]
-    C['idle']=[(p,None) for p in IDLE]; C['talk']=[(TALK,None)]; C['use']=[(p,None) for p in USE]; C['sit']=[(SIT[0],None)]; C['sitw']=[(p,None) for p in SITW]; C['argue']=[(ARGUE,None)]; C['sleep']=[(LIE,'lie')]; C['fight']=[(p,None) for p in FIGHT]; C['hide']=[(HIDE,None)]
+    C['idle']=[(p,None) for p in IDLE]; C['talk']=[(TALK,None)]; C['use']=[(p,None) for p in USE]; C['sit']=[(SIT[0],None)]; C['sitw']=[(p,None) for p in SITW]; C['argue']=[(ARGUE,None)]; C['sleep']=[(LIE,'lie')]; C['fight']=[(p,None) for p in FIGHT]; C['hide']=[(HIDE,None)]; C['aim']=[(AIM,None)]; C['carry']=[(CARRY,None)]; C['hammer']=[(p,None) for p in HAMMER]
     C['zwalk']=[(PP.ZW[int(f*28/14)],None) for f in range(14)]; C['zidle']=[(p,None) for p in ZIDLE]; C['zatk']=[(zatk(f),None) for f in range(4)]; C['zeat']=[(zeat(f),None) for f in range(2)]; C['dead']=[(DEAD[0],'lie'),(DEAD[1],'lief')]
     return C
 POST=dict(lie=(np.array([[1,0,0],[0,0,1],[0,-1,0]],float),np.array([0,-.88,0.])),lief=(np.array([[-1,0,0],[0,0,1],[0,1,0]],float),np.array([0,-.88,0.])))

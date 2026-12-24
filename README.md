@@ -41,10 +41,14 @@ Everything below comes from the simulation. No person has a script.
 
 ## The outbreak
 
-One random adult resident is bitten within the first few days. Every later case comes from someone being bitten or scratched, except that if the town contains it early, another resident may be bitten later.
+Two or three random adult residents are bitten within the first few days. Every later case comes from someone being bitten or scratched, except that if the town contains it early, another resident may be bitten later.
 
 - **Infection:** a bad bite takes 2 to 6 hours, a limb bite 8 to 24, and a scratch may not infect. Age and illness shorten it. Some people hide the bite.
 - **Fighting back:** depends on personality, weapon, health and who the attacker used to be. People freeze, run, fight, rescue others or shut the door on them.
+- **Sight:** the dead see about 130 degrees in front of them, less at night and in rain, and notice what is close or noisy behind. Tap one to see its field of view.
+- **Staying in:** once the news is serious, households keep the lights low and send one person out at a time, in daylight, when the street looks clear.
+- **Barricades:** people nail boards over doors and windows with whatever wood they have, break up furniture and fetch planks. The dead look for the weakest way in and can climb through smashed windows.
+- **Weapons:** stashes at the police station, garage, warehouse, shops, school and pub, plus gun cabinets and one hidden crate in random homes. Guns run out and their noise draws the dead. Weapons are dropped, picked up and shared.
 - **The town:** 999 calls, police, news, panic buying, looting, boarding up, car escapes and crashes, an evacuation bus, power and water failure, and a temporary army checkpoint. These respond to what has happened so far.
 - **The dead:** fast for the first couple of hours after turning, drawn to noise and to each other, and some get up again unless they are finished off with a gunshot.
 - **Under-16s** are never attacked or infected. They hide, get taken in, or are evacuated by bus.
@@ -60,6 +64,7 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     js/sim.js          decisions, needs, conversations, relationships, saving
     js/nav.js          pathfinding and walking
     js/traffic.js      cars and the bus
+    js/arms.js         weapons, stashes, boarding up and breaking in
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
     js/music.js        the generated piano and strings score
