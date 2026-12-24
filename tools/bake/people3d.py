@@ -93,11 +93,29 @@ FIGHT=[pose(hips=euler(4,0,-18),chest=euler(6,0,-34),head=euler(4,0,-8),uaR=(-.5
 AIM=pose(hips=euler(3,0,-14),chest=euler(7,0,-24),head=euler(6,0,12),uaR=(-.10,-1,-.30),laR=(.16,-1,.16),haR=(.08,-1,.02),uaL=(.05,-1,-.38),laL=(-.42,-1,.12),haL=(-.35,-1,.05),ulL=(.10,-.28,-1),llL=(.02,.08,-1),ulR=(-.12,.24,-1),llR=(-.03,.32,-1))
 CARRY=pose(chest=euler(2,0,-6),head=euler(3,0,6),uaR=(-.16,-.10,-1),laR=(.16,-1,-.18),haR=(.35,-1,.1),uaL=(.14,-.35,-1),laL=(-.40,-1,.10),haL=(-.4,-1,.1))
 HAMMER=[pose(chest=euler(4,0,-14),head=euler(-2,0,4),uaR=(-.30,-.55,.55),laR=(.05,-.45,1),haR=(.05,-.6,.8),uaL=(.12,-1,.05),laL=(-.10,-1,.30),haL=(0,-1,.2)),pose(chest=euler(9,0,8),head=euler(4,0,0),uaR=(-.10,-1,.12),laR=(.10,-1,.20),haR=(.05,-1,.0),uaL=(.12,-1,.05),laL=(-.10,-1,.30),haL=(0,-1,.2))]
+# farm work. The body faces -y; left is +x
+DIG=[pose(hips=euler(6),chest=euler(20,0,-6),head=euler(20,0,2),uaR=(-.12,-.35,-.94),laR=(.30,-.62,-.72),haR=(.2,-.6,-.75),uaL=(.10,-.75,-.66),laL=(-.42,-.62,-.66),haL=(-.3,-.6,-.7),ulL=(.10,-.42,-1),llL=(.02,.22,-1),ulR=(-.10,.22,-1),llR=(-.03,.34,-1)),
+ pose(hips=euler(14),chest=euler(36,0,-4),head=euler(14,0,2),uaR=(-.12,-.42,-.92),laR=(.28,-.42,-.86),haR=(.2,-.4,-.9),uaL=(.10,-.80,-.60),laL=(-.42,-.45,-.80),haL=(-.3,-.4,-.85),ulL=(.10,-.62,-1),llL=(.02,.40,-1),ulR=(-.10,.12,-1),llR=(-.03,.50,-1)),
+ pose(hips=euler(10,0,8),chest=euler(26,0,22),head=euler(10,0,8),uaR=(-.05,-.62,-.80),laR=(.34,-.98,-.22),haR=(.3,-1,-.1),uaL=(.18,-.85,-.55),laL=(-.30,-1,-.05),haL=(-.3,-1,0),ulL=(.10,-.42,-1),llL=(.02,.26,-1),ulR=(-.10,.20,-1),llR=(-.03,.40,-1)),
+ pose(hips=euler(6,0,16),chest=euler(16,0,40),head=euler(12,0,10),uaR=(.05,-.72,-.70),laR=(.42,-.95,.05),haR=(.4,-1,.1),uaL=(.30,-.80,-.55),laL=(-.15,-1,.12),haL=(-.1,-1,.1),ulL=(.10,-.36,-1),llL=(.02,.20,-1),ulR=(-.10,.22,-1),llR=(-.03,.34,-1))]
+REAP=[pose(hips=euler(8,0,-20),chest=euler(20,0,-38),head=euler(16,0,24),uaR=(-.42,-.30,-.86),laR=(-.10,-.80,-.58),haR=(0,-.8,-.6),uaL=(-.10,-.80,-.60),laL=(-.45,-.80,-.40),haL=(-.4,-.8,-.4),ulL=(.16,-.36,-1),llL=(.02,.24,-1),ulR=(-.16,-.06,-1),llR=(-.03,.24,-1)),
+ pose(hips=euler(9,0,0),chest=euler(24,0,-2),head=euler(18,0,4),uaR=(-.16,-.50,-.86),laR=(.16,-.80,-.58),haR=(.1,-.8,-.6),uaL=(.14,-.62,-.78),laL=(-.34,-.86,-.40),haL=(-.3,-.8,-.4),ulL=(.16,-.24,-1),llL=(.02,.24,-1),ulR=(-.16,-.16,-1),llR=(-.03,.26,-1)),
+ pose(hips=euler(8,0,22),chest=euler(20,0,40),head=euler(16,0,-20),uaR=(.10,-.66,-.74),laR=(.42,-.78,-.50),haR=(.4,-.8,-.5),uaL=(.42,-.30,-.86),laL=(.05,-.92,-.36),haL=(0,-.9,-.4),ulL=(.16,-.06,-1),llL=(.02,.24,-1),ulR=(-.16,-.36,-1),llR=(-.03,.24,-1))]
+SOW=[pose(chest=euler(9,0,14),head=euler(16,0,4),uaR=(.10,-.55,-.84),laR=(.75,-.70,.05),haR=(.8,-.6,-.2),uaL=(.22,.05,-.97),laL=(-.55,-.85,-.05),haL=(-.7,-.7,0)),
+ pose(chest=euler(7,0,-8),head=euler(14,0,-6),uaR=(-.30,-.80,-.52),laR=(-.05,-1,.02),haR=(-.05,-1,-.1),uaL=(.22,.05,-.97),laL=(-.55,-.85,-.05),haL=(-.7,-.7,0)),
+ pose(chest=euler(5,0,-24),head=euler(12,0,-10),uaR=(-.85,-.45,-.30),laR=(-.85,-.55,.05),haR=(-.8,-.5,-.2),uaL=(.22,.05,-.97),laL=(-.55,-.85,-.05),haL=(-.7,-.7,0))]
+WATER=[pose(chest=euler(12,0,12),head=euler(20,0,4),uaR=(-.10,-.55,-.82),laR=(.10,-1,-.18),haR=(.1,-1,-.2),uaL=(.20,.10,-.97),laL=(.05,-.35,-.94)),
+ pose(chest=euler(13,0,-14),head=euler(20,0,-8),uaR=(-.30,-.55,-.78),laR=(-.20,-1,-.20),haR=(-.2,-1,-.2),uaL=(.20,.10,-.97),laL=(.05,-.35,-.94))]
+def lug(t,**k):
+    d=walkpose(t,**k); d['chest']=euler(-3); d['head']=euler(6)
+    for S,sx in(('L',1),('R',-1)): d['ua'+S]=(sx*.16,-.30,-.94); d['la'+S]=(-sx*.10,-1,-.04); d['ha'+S]=(-sx*.35,-1,.02)
+    return d
 HIDE=pose(hips=euler(10),chest=euler(34),head=euler(20),uaL=(.2,-.7,-.7),uaR=(-.2,-.7,-.7),laL=(-.5,-.6,.5),laR=(.5,-.6,.5),ulL=(.16,-1,-.25),ulR=(-.16,-1,-.25),llL=(.02,.55,-1),llR=(-.02,.55,-1))
 def clips(i):
     old=i in(2,3); C={}
     C['walk']=[(walkpose(f/10,arm=12 if old else 20,lean=9 if old else 3,amp=.75 if old else 1),None) for f in range(10)]; C['run']=[(runpose(f/12),None) for f in range(12)]
     C['idle']=[(p,None) for p in IDLE]; C['talk']=[(TALK,None)]; C['use']=[(p,None) for p in USE]; C['sit']=[(SIT[0],None)]; C['sitw']=[(p,None) for p in SITW]; C['argue']=[(ARGUE,None)]; C['sleep']=[(LIE,'lie')]; C['fight']=[(p,None) for p in FIGHT]; C['hide']=[(HIDE,None)]; C['aim']=[(AIM,None)]; C['carry']=[(CARRY,None)]; C['hammer']=[(p,None) for p in HAMMER]
+    C['dig']=[(p,None) for p in DIG]; C['reap']=[(p,None) for p in REAP]; C['sow']=[(p,None) for p in SOW]; C['water']=[(p,None) for p in WATER]; C['lug']=[(lug(f/10,arm=0,lean=1,amp=.85),None) for f in range(10)]
     C['zwalk']=[(PP.ZW[int(f*28/14)],None) for f in range(14)]; C['zidle']=[(p,None) for p in ZIDLE]; C['zatk']=[(zatk(f),None) for f in range(4)]; C['zeat']=[(zeat(f),None) for f in range(2)]; C['dead']=[(DEAD[0],'lie'),(DEAD[1],'lief')]
     return C
 POST=dict(lie=(np.array([[1,0,0],[0,0,1],[0,-1,0]],float),np.array([0,-.88,0.])),lief=(np.array([[-1,0,0],[0,0,1],[0,1,0]],float),np.array([0,-.88,0.])))
@@ -219,4 +237,4 @@ for i in ONLY:
             v=np.einsum('vk,vkij,vj->vi',w,R[q],np.concatenate([V,np.ones((len(V),1))],1)); z=v[:,2].min() if post is None or True else 0; R[:,2,3]-=z-P.get('hop',0)
             fr.append(np.stack([FLIP@m for m in R]))
     A=np.array(fr); Q=np.zeros(A.shape,'<i2'); Q[...,:3]=np.round(A[...,:3]*32000); Q[...,3]=np.round(A[...,3]*8192); B['pose']=put(Q.tobytes()); B['frames']=len(fr); J['body'].append(B); print(i,[(l['n'],l['o'],l['h']) for l in B['lod']],len(fr),len(blob),flush=True)
-import gzip,base64; J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); print(len(blob)); json.dump(J,open('../../art/people3d.json','w'),separators=(',',':'))
+import gzip,base64; J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); print(len(blob)); json.dump(J,open('../web/art/people3d.json','w'),separators=(',',':'))

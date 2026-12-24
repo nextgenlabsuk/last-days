@@ -3,7 +3,7 @@
 export const TX = 64, TY = 32, ZP = 78.384;
 export const toScreen = (x, y, z = 0) => [(x - y) * TX, (x + y) * TY - z * ZP];
 export const toWorld = (sx, sy, z = 0) => { const s = (sy + z * ZP) / TY, d = sx / TX; return [(s + d) / 2, (s - d) / 2]; };
-export const MODE = { SOLID: 0, PERSON: 1, FLAT: 2, DECAL: 3, GLASS: 4, GLOW: 5, SHADE: 6 };
+export const MODE = { SOLID: 0, PERSON: 1, FLAT: 2, DECAL: 3, GLASS: 4, GLOW: 5, SHADE: 6, LEAF: 7 };
 const STRIDE = 21;
 
 export const COMMON = `#version 300 es
@@ -31,7 +31,7 @@ vec3 shade(vec3 alb, vec3 p, vec3 n, float wrap){
 const VS = COMMON + `
 layout(location=0) in vec2 aQ; layout(location=1) in vec3 iPos; layout(location=2) in vec4 iRect; layout(location=3) in vec4 iOff;
 layout(location=4) in vec4 iMisc; layout(location=5) in vec4 iTint; layout(location=6) in vec2 iExt;
-out vec2 vUV, vSP; flat out float vPage, vMode, vCut, vFade; flat out vec4 vTint; flat out vec3 vD, vPos; flat out vec2 vExt;
+out vec2 vUV, vSP; flat out float vPage, vMode, vCut, vFade; flat out vec4 vTint; flat out vec3 vD, vPos; flat out vec2 vExt; uniform vec2 uSway;
 void main(){
   vec3 p=iPos; int g=int(iMisc.y); vec4 H=g>=0?uHouse[g]:vec4(9.,9.,1.,1.); vec4 H2=g>=0?uHouse2[g]:vec4(0.); int c=int(iMisc.z);
   float cut=99., vis=1.;                         // H = ground cut height, upper cut height, upper shown, roof shown
@@ -40,7 +40,8 @@ void main(){
   else if(c==8){p.z=2.5+H.y; vis=(H.y>2.48&&H.w>.02)?0.:H.z;} else if(c==9) vis=H.w>.02?0.:H.z;
   vec2 a=vec2((p.x-p.y)*64.,(p.x+p.y)*32.-p.z*78.384);
   vec2 sz=iRect.zw, s=a-iOff.xy*iExt.x+aQ*sz*iExt.x;
-  vUV=iRect.xy+aQ*sz; vSP=s; vPage=iMisc.w; vMode=iMisc.x; vTint=iTint; vCut=cut; vFade=vis; vPos=p; vExt=vec2(iExt.y,H2.x);
+  if(iMisc.x>6.5){ float b=uSway.x*(1.15+uSway.y), q=sin(b*1.7+p.x*.55+p.y*.35)+.5*sin(b*3.1+p.x*1.7-p.y*.9)+.8*sin(b*.45-p.x*.12); s.x+=(1.-aQ.y)*sz.y*iExt.x*(.018+.055*uSway.y)*q; }
+  vUV=iRect.xy+aQ*sz; vSP=s; vPage=iMisc.w; vMode=iMisc.x>6.5?0.:iMisc.x; vTint=iTint; vCut=cut; vFade=vis; vPos=p; vExt=vec2(iExt.y,H2.x);
   if(iMisc.x==4.) vExt.y=p.z>2.4?H2.y:H2.x;
   vD=vec3(.61237*(p.x+p.y)+.5*p.z,iOff.zw);
   vec2 ndc=(s-uCam)*uScale/uView*2.; gl_Position=vis<.01?vec4(9.):vec4(ndc.x,-ndc.y,0.,1.);
@@ -151,6 +152,7 @@ export class Renderer {
   uploadLight(d) { const gl = this.gl; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.lt); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ...this.ld, gl.RGBA, gl.UNSIGNED_BYTE, d); }
   uploadShadow(d) { const gl = this.gl; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.st); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, ...this.sd, gl.RED, gl.UNSIGNED_BYTE, d); }
   setGround(arr) { const gl = this.gl; if (!this.gv) { this.gv = gl.createVertexArray(); this.gb = gl.createBuffer(); } gl.bindVertexArray(this.gv); gl.bindBuffer(gl.ARRAY_BUFFER, this.gb); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); for (let i = 0; i < 2; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12); } this.gn = arr.length / 6; }
+  setTile(i, l) { const gl = this.gl, a = new Float32Array([l]); gl.bindBuffer(gl.ARRAY_BUFFER, this.gb); for (let k = 0; k < 6; k++) gl.bufferSubData(gl.ARRAY_BUFFER, (i * 36 + k * 6 + 3) * 4, a); }
   setBatch(name, arr, count, dynamic) {
     const gl = this.gl; let b = this.batches[name]; if (!b) { b = this.batches[name] = { vao: gl.createVertexArray(), buf: gl.createBuffer(), cap: 0 }; gl.bindVertexArray(b.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, b.buf); let o = 0; [3, 4, 4, 4, 4, 2].forEach((n, i) => { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, n, gl.FLOAT, false, STRIDE * 4, o * 4); gl.vertexAttribDivisor(i + 1, 1); o += n; }); }
     gl.bindBuffer(gl.ARRAY_BUFFER, b.buf); gl.bufferData(gl.ARRAY_BUFFER, dynamic ? arr.subarray(0, count * STRIDE) : arr, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); b.n = count;
@@ -174,11 +176,11 @@ export class Renderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, this.fw, this.fh); gl.clearColor(0, 0, 0, 1); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND);
     const common = q => { const u = q.u; gl.useProgram(q.p); gl.uniform2f(u.uCam, cx, cy); gl.uniform2f(u.uView, this.fw, this.fh); gl.uniform1f(u.uScale, k); gl.uniform4fv(u.uHouse, this.house); if (u.uHouse2) gl.uniform4fv(u.uHouse2, this.house2); gl.uniform1i(u.uLight, 4); gl.uniform1i(u.uShadow, 5); gl.uniform2f(u.uMap, ...this.map); gl.uniform3f(u.uSunDir, ...env.sunDir); gl.uniform3f(u.uSunCol, ...env.sun); gl.uniform3f(u.uSky, ...env.sky); gl.uniform3f(u.uBounce, ...env.bounce); gl.uniform1f(u.uWet, env.wet); if (u.uSnow) gl.uniform1f(u.uSnow, env.snow || 0); if (u.uIce) gl.uniform1f(u.uIce, env.ice || 0); if (u.uTrack) gl.uniform1i(u.uTrack, 8); if (u.uOpen) gl.uniform1i(u.uOpen, 9); gl.uniform1f(u.uDecay, env.decay); if (u.uTime) gl.uniform1f(u.uTime, env.t); gl.uniform4fv(u.uCar, env.cars); gl.uniform1f(u.uCarN, env.carN); return u; };
     let u = common(this.p.g); gl.uniform1i(u.uGround, 0); gl.bindVertexArray(this.gv); gl.drawArrays(gl.TRIANGLES, 0, this.gn);
-    u = common(this.p.s); gl.uniform1i(u.uCol, 1); gl.uniform1i(u.uAux, 2); gl.uniform2f(u.uAtlas, 4096, this.atlasH); gl.uniform3f(u.uGlassDay, ...env.glass);
+    u = common(this.p.s); gl.uniform1i(u.uCol, 1); gl.uniform1i(u.uAux, 2); gl.uniform2f(u.uAtlas, 4096, this.atlasH); gl.uniform2f(u.uSway, env.t % 6283, env.wind || 0); gl.uniform3f(u.uGlassDay, ...env.glass);
     const vw = this.fw / k / 2 + 4, vh = this.fh / k / 2 + 4; this.drawn = 0; const drawC = n => { for (const c of this.chunks[n]) if (c.x1 > cx - vw && c.x0 < cx + vw && c.y1 > cy - vh && c.y0 < cy + vh) { draw(c.k); this.drawn++; } };
     const draw = n => { const b = this.batches[n]; if (b && b.n) { gl.bindVertexArray(b.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, b.n); } };
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uFlat, env.snow || 0); drawC('decals'); gl.uniform1f(u.uFlat, 0); draw('shades'); this.fig?.shadows(common, env); u = common(this.p.s); gl.uniform1i(u.uCol, 1); gl.uniform1i(u.uAux, 2); gl.uniform2f(u.uAtlas, 4096, this.atlasH); gl.uniform3f(u.uGlassDay, ...env.glass);
-    gl.disable(gl.BLEND); gl.depthMask(true); drawC('solids'); draw('people'); if (this.fig) { this.fig.draw(common, k); common(this.p.s); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uFlat, env.snow || 0); drawC('decals'); gl.uniform1f(u.uFlat, 0); draw('shades'); this.fig?.shadows(common, env); u = common(this.p.s); gl.uniform1i(u.uCol, 1); gl.uniform1i(u.uAux, 2); gl.uniform2f(u.uAtlas, 4096, this.atlasH); gl.uniform2f(u.uSway, env.t % 6283, env.wind || 0); gl.uniform3f(u.uGlassDay, ...env.glass);
+    gl.disable(gl.BLEND); gl.depthMask(true); drawC('solids'); draw('crops'); draw('people'); if (this.fig) { this.fig.draw(common, k); common(this.p.s); }
     gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawC('glass'); gl.blendFunc(gl.ONE, gl.ONE); draw('glow'); gl.disable(gl.BLEND); gl.depthMask(true);
     gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.ct); gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); const q = this.p.post, v = q.u; gl.useProgram(q.p); gl.uniform1i(v.uT, 6); gl.uniform2f(v.uSz, this.fw, this.fh); gl.uniform2f(v.uOut, W, H); gl.uniform2f(v.uFrac, ...fr); gl.uniform2f(v.uCam, cx * k, cy * k); gl.uniform1f(v.uZ, pz); gl.uniform1f(v.uTime, env.t % 600); gl.uniform1f(v.uRain, env.rain); gl.uniform1f(v.uFall, env.fall || 0); gl.uniform1f(v.uWind, env.wind || 0); gl.uniform1f(v.uFog, env.fog); gl.uniform3f(v.uFogC, ...env.fogC); gl.uniform1f(v.uNight, env.night); gl.uniform1f(v.uDecay, env.decay); gl.uniform1f(v.uFlash, env.flash);
