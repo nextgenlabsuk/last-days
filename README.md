@@ -98,6 +98,18 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Survivors from outside
+
+Once the town has fallen, people start walking in from Harrowby and Kirkfield, alone, in pairs, as families or as friends, by day.
+
+- **Each one is a full person** with a past, a character, relationships, a job they used to do, and whatever they could carry. Their card and Story say where they came from.
+- **They decide what to do:** ask at a group's gate, or take over an empty house. Children stay with their family.
+- **At the gate** the leader weighs food, space, weapons, skills, children and their own character, then lets them in or turns them away. Both sides remember it.
+- **Some hide a bite.** A careful leader may find it. Otherwise it goes in with them.
+- **The number is limited.** Each town has between 14 and 27 people left who could come.
+
+They come on foot; there are no cars yet. The setting is Survivors from outside: None, Some or Many. The code is in `js/arrivals.js`.
+
 ## The countryside
 
 The three roads carry on east out of town, about 90 metres each, between dry stone walls.
@@ -125,7 +137,7 @@ The start menu offers Continue, New simulation and Settings, with a copy of the 
 
 - **The dead:** how far they see (about 8 to 36 metres by day), hearing, speed, toughness, how long infection takes, and arrivals from outside town. These can be changed at any time.
 - **The people:** nerve, kindness and how readily they form groups. These shift everyone, and each person keeps their own character. They can be changed at any time.
-- **The town:** when the first bites happen, how many first cases, food, and guns. These are chosen when a simulation starts.
+- **The town:** when the first bites happen, how many first cases, food, guns, and survivors from outside. These are chosen when a simulation starts.
 
 Presets: Normal, Slow burn, Nightmare, Dog eat dog, Quiet town (no outbreak). The choices are saved with the town. Every setting changes a number the simulation already uses, listed in `js/rules.js`.
 
@@ -156,6 +168,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/outbreak.js     infection, the dead, fighting back, and how the town reacts
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
+    js/arrivals.js     survivors walking in from Harrowby and Kirkfield
     js/haul.js         food running out, the dead building up, and buildings full of them
     js/season.js       weather, temperature, snow, short days and what the cold does to people
     js/tracks.js       footprints and tyre marks in the snow

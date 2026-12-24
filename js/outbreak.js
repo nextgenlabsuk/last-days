@@ -1,6 +1,6 @@
 // The outbreak. One resident is bitten; everything after that comes from people meeting the dead.
 // Under-16s are never attacked or infected: they run, hide, and get taken in if they lose their family.
-import { W, H, FH } from './world.js'; import { Body, wrap } from './nav.js'; import { ALDER, WHARF, RW, RIVER, roadOf, sideOf, streetOf } from './plans.js'; import { Armoury, ARMS, arm } from './arms.js'; import { Living } from './groups.js'; import { Cold } from './season.js'; import { Haul } from './haul.js';
+import { Arrivals } from './arrivals.js'; import { W, H, FH } from './world.js'; import { Body, wrap } from './nav.js'; import { ALDER, WHARF, RW, RIVER, roadOf, sideOf, streetOf } from './plans.js'; import { Armoury, ARMS, arm } from './arms.js'; import { Living } from './groups.js'; import { Cold } from './season.js'; import { Haul } from './haul.js';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), hyp = Math.hypot, pickR = L => L[Math.floor(Math.random() * L.length)];
 const ZB = p => p.sex === 'm' ? (p.age > 60 || p.body === 17 || p.body === 2 ? 2 : { 0: 5, 12: 5, 4: 3, 8: 3, 11: 7 }[p.body] ?? 0) : p.age > 60 || p.body === 3 ? 4 : [5, 16].includes(p.body) ? 6 : 1;
 const grey = (c, k = .58) => '#' + [1, 3, 5].map((i, j) => Math.round((parseInt(c.slice(i, i + 2), 16) * (1 - k) + [118, 126, 104][j] * k) * .92).toString(16).padStart(2, '0')).join('');
@@ -98,9 +98,10 @@ export class Outbreak {
   /* ---- decisions once someone knows */
   mode(p) { return (this.started || this.crisis >= 2) && this.crisis >= 1 && (p.know || 0) >= .5 ? 2 : 0; }
   evac() { if (this.crisis < 3 || !this.evacAt || this.S.min < this.evacAt) return false; const m = this.S.min - this.evacAt; return m < 600 || m < 12 * 1440 && this.S.hour > 6.5 && this.S.hour < 19; }
-  leaving(p) { if (!this.evac() || p.inf) return false; const S = this.S, H = S.homes[p.home], carer = S.P.some(q => q.home === p.home && q.age > 17 && !q.off?.dead && !q.off?.left); H.stay ??= S.r() < .14; return p.age < 16 ? !(H.stay && carer) : p.escort_ === true && S.P.some(q => q.home === p.home && q.age < 16 && !q.off); }
+  leaving(p) { if (!this.evac() || p.inf || p.from) return false; const S = this.S, H = S.homes[p.home], carer = S.P.some(q => q.home === p.home && q.age > 17 && !q.off?.dead && !q.off?.left); H.stay ??= S.r() < .14; return p.age < 16 ? !(H.stay && carer) : p.escort_ === true && S.P.some(q => q.home === p.home && q.age < 16 && !q.off); }
   closed(w) { const c = this.crisis; return c >= 2 && ['school', 'cafe', 'pub', 'depot', 'council', 'post', 'away'].includes(w) || c >= 3 && w === 'stores' || c >= 4; }
   survive(p) {
+    if (p.trek && this.trekking(p)) return;
     const S = this.S, N = p.needs, T = p.T, h = S.hour, H = S.homes[p.home], hp = S.homePlace(p), home = S.at(p) === hp, kid = p.age < 16, O = [], add = (u, f) => { if (u > .05) O.push([u + (S.r() - .5) * .3, f]); }, here = (k, a, ok) => () => { const s = S.find(p, hp, k, ok) || this.spotIn(p, k); return s ? S.go(p, s, a) : false; }, u = this.stage(p), fam = S.P.filter(q => q !== p && !q.off?.left && (q.home === p.home || p.partner === q.id || p.kids.includes(q.id))), sh = S.shift(p), night = h > 22 || h < 6.5, F = N.fear || 0;
     if (u > .5) add(2.2, () => { const b = S.spotOf(p.bed); return b && S.isFree(b, p) ? S.go(p, b, { k: 'sleep', min: 40, doing: 'Staggering to bed', on: 'Burning up with fever' }) : here(['relax'], { k: 'nap', min: 60, doing: 'Shaking with fever' })(); });
     else if (p.inf && !p.inf.hide && S.open('surgery') && p.seen !== S.day) add(1.9, () => { const pl = S.pubPlace('surgery', p), s = S.find(p, pl, ['waiting', 'enquire', 'files']); if (!s) return false; p.next = [() => { const c = S.find(p, pl, ['patient', 'treat']); return c ? S.go(p, c, { k: 'gp', min: 11, doing: 'Having the bite looked at' }) : false; }]; return S.go(p, s, { k: 'wait', min: 20, doing: 'Trying to get seen at the surgery', on: 'Waiting to be seen, bleeding' }); });
@@ -165,4 +166,4 @@ export class Outbreak {
   }
 }
 Undead.prototype.look2 = function (o) { return wrap(Math.atan2(o.y - this.y, o.x - this.x) * 57.2958); };
-Object.assign(Outbreak.prototype, Armoury, Living, Cold); Object.defineProperties(Outbreak.prototype, Object.getOwnPropertyDescriptors(Haul));
+Object.assign(Outbreak.prototype, Armoury, Living, Cold, Arrivals); Object.defineProperties(Outbreak.prototype, Object.getOwnPropertyDescriptors(Haul));
