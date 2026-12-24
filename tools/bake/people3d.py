@@ -1,4 +1,4 @@
-"""Exports the people as skinned 3D meshes: art/people3d.json"""
+"""Exports the people as skinned 3D meshes: art/people3d.json. Clothes, shoes and hair come from wardrobe.py"""
 import people as PP, human as HM, sys, json, struct, math, numpy as np
 from human import *
 from mathutils.bvhtree import BVHTree
@@ -104,39 +104,112 @@ POST=dict(lie=(np.array([[1,0,0],[0,0,1],[0,-1,0]],float),np.array([0,-.88,0.]))
 FLIP=np.diag([1.,-1.,1.])
 _sk=Person.skinmesh
 Person.skinmesh=lambda s,tone,**k:_sk(s,tone,**{**k,'beard':0})
-def build(i):
-    reset(); MID.clear(); p=PP.make('c',i); VV=[];NN=[];WW=[];FF=[];MM=[];o=0
-    for V,W,F,m,c in p.L:
-        used=np.unique(np.concatenate([np.array(f) for f in F])); mp=np.full(len(V),-1); mp[used]=np.arange(len(used)); n=vnormals(V,F)
-        mid=MID.get(m.name,1); VV.append(V[used]);NN.append(n[used]);WW.append(W[used]);MM.append(np.full(len(used),mid)); 
+
+from wardrobe import piece,LAY
+from scipy.spatial import cKDTree
+S1,S2,S3='shoes01','shoes02','shoes03'; F1,FE,M2,M3,M5,M6,ME,MW='female_casualsuit01','female_elegantsuit01','male_casualsuit02','male_casualsuit03','male_casualsuit05','male_casualsuit06','male_elegantsuit01','male_worksuit01'
+# two outfits and up to two hairstyles for every body: (suit, shoes, hi-vis vest)
+WEAR=[[(M5,S1,0),(M3,S1,0)],[(M2,S2,0),(F1,S2,0)],[(ME,S3,0),(M3,S1,0)],[(FE,S3,0),(M3,S1,0)],[(M3,S1,0),(MW,S1,0)],[(M5,S1,0),(F1,S2,0)],[(M6,S2,0),(M3,S1,0)],[(F1,S2,0),(FE,S3,0)],[(M2,S3,1),(M3,S1,0)],[(M6,S2,0),(M2,S2,0)],[(F1,S2,0),(M2,S2,0)],[(M3,S1,0),(MW,S1,0)],[(M5,S1,0),(ME,S3,0)],[(M2,S2,0),(M6,S2,0)],[(M6,S2,0),(M3,S2,0)],[(M5,S1,0),(FE,S3,0)],[(FE,S3,0),(F1,S2,0)],[(M6,S1,0),(MW,S1,0)]]
+LOCK=[['short02','short01'],['long01','bob02'],['bald'],['bob02','bob01'],['short01','afro01'],['afro01','ponytail01'],['short04','short01'],['long01','bob01'],['short02','short04'],['short03','short02'],['ponytail01','long01'],['short02','short03'],['short01','short04'],['short03','short04'],['Braid01','long01'],['bob01','ponytail01'],['ponytail01','Braid01'],['bald']]
+def flat(L,U=None,lay=255):
+    """old style layers -> arrays"""
+    out=[]
+    for V,W,F,m,c in L:
+        used=np.unique(np.concatenate([np.array(f) for f in F])); mp=np.full(len(V),-1); mp[used]=np.arange(len(used)); n=vnormals(V,F); FF=[]
         for f in F:
-            g=[int(mp[k])+o for k in f]; FF+= [(g[0],g[1],g[2])]+([(g[0],g[2],g[3])] if len(g)>3 else [])
-        o+=len(used)
-    V=np.concatenate(VV);N=np.concatenate(NN);W=np.concatenate(WW);M=np.concatenate(MM);F=np.array(FF)
-    # drop slivers, ambient occlusion by rays
-    T=BVHTree.FromPolygons(V.tolist(),F.tolist()); rng=np.random.default_rng(3); D=rng.normal(size=(40,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); ao=np.zeros(len(V))
-    for k in range(len(V)):
-        n=N[k]; h=0; q=Vector(V[k]+n*.012)
-        for d in D:
-            d=d if d@n>0 else -d; h+=T.ray_cast(q,Vector(d+n*.35),.30)[0] is not None
-        ao[k]=1-h/len(D)
-    q=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,q,1); w/=np.maximum(w.sum(1,keepdims=True),1e-6)
-    return p,V,N,F,M,ao,q,w
-def lod(V,N,F,M,ao,q,w,W,cell):
-    key=np.concatenate([np.floor(V/cell).astype(int),M[:,None]],1); u,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); n=len(u); c=np.bincount(inv,minlength=n)[:,None]
+            g=[int(mp[k]) for k in f]; FF+=[g[:3]]+([[g[0],g[2],g[3]]] if len(g)>3 else [])
+        out.append([V[used],n[used],W[used],np.array(FF),np.full(len(used),MID.get(m.name,1)),np.full(len(used),lay),np.zeros((len(used),2))])
+    return out
+def cloth(p,n,k,puff):
+    P=piece(n); V,W,N=P.fit(p,PW,k,puff); F=[]
+    for f in P.F: F+=[f[:3]]+([[f[0],f[2],f[3]]] if len(f)>3 else [])
+    return [V,N,W,np.array(F),P.m,np.full(len(V),P.lay),P.uv]
+def cluster(M,cell,uq):
+    """merge vertices that share a small cell, material and patch of texture"""
+    V,N,W,F,m,l,u=M; key=np.concatenate([np.floor(V/cell).astype(int),m[:,None],l[:,None],np.floor(u*uq).astype(int),(N[:,1:2]>0).astype(int)],1); _,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); n=inv.max()+1; c=np.bincount(inv,minlength=n)[:,None]
     acc=lambda A:np.stack([np.bincount(inv,A[:,k],n) for k in range(A.shape[1])],1)/c
-    f=inv[F]; f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]; f=np.unique(np.array([np.roll(t,-int(np.argmin(t))) for t in f]),axis=0)
-    first=np.zeros(n,int); first[inv]=np.arange(len(V)); n2=acc(N); n2/=np.maximum(np.linalg.norm(n2,axis=1,keepdims=True),1e-6); return acc(V),n2,f,M[first],acc(ao[:,None])[:,0],q[first],w[first]
-def pack(V,N,F,M,ao,q,w):
-    a=np.zeros(len(V),dtype=[('p','<i2',3),('m','u1'),('x','u1'),('n','i1',3),('a','u1'),('b','u1',4),('w','u1',4)]); a['p']=np.round(V*8192).clip(-32767,32767); a['m']=M; a['n']=np.round(N*127); a['a']=np.round(ao*255); a['b']=q; a['w']=np.round(w*255); assert len(V)<65536; ix=F.astype('<u2').ravel(); return a.tobytes(),ix.tobytes()+(b'\0\0' if len(ix)%2 else b'')
-blob=bytearray(); J=dict(parts=PARTS,clips={},body=[])
+    f=inv[F]; f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]; first=np.zeros(n,int); first[inv]=np.arange(len(V)); N2=acc(N); N2/=np.maximum(np.linalg.norm(N2,axis=1,keepdims=True),1e-6); return [acc(V),N2,acc(W),f,m[first],l[first],acc(u)]
+def join(L):
+    o=0; R=[]; F=[]
+    for M in L: F.append(M[3]+o); o+=len(M[0])
+    return [np.concatenate([M[k] for M in L]) if k!=3 else np.concatenate(F) for k in range(7)]
+rng=np.random.default_rng(3); DD=rng.normal(size=(36,3)); DD/=np.linalg.norm(DD,axis=1,keepdims=True)[:] if 0 else np.linalg.norm(DD,axis=1)[:,None]
+def occl(M,A):
+    T=BVHTree.FromPolygons(A[0].tolist(),A[3].tolist()); ao=np.zeros(len(M[0]))
+    for k in range(len(ao)):
+        n=M[1][k]; h=0; q=Vector(M[0][k]+n*.010)
+        for d in DD: d=d if d@n>0 else -d; h+=T.ray_cast(q,Vector(d+n*.35),.28)[0] is not None
+        ao[k]=1-h/len(DD)
+    return ao
+def top4(W):
+    q=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,q,1); return q,w/np.maximum(w.sum(1,keepdims=True),1e-6)
+def pack(M,ao):
+    V,N,W,F,m,l,u=M; q,w=top4(W); a=np.zeros(len(V),dtype=[('p','<i2',3),('m','u1'),('x','u1'),('n','i1',3),('a','u1'),('b','u1',4),('w','u1',4),('u','<u2',2)]); a['p']=np.round(V*8192).clip(-32767,32767); a['m']=m; a['x']=l; a['n']=np.round(N*127); a['a']=np.round(ao*255); a['b']=q; a['w']=np.round(w*255); a['u']=np.round(u.clip(0,1)*65535); assert len(V)<65536; ix=F.astype('<u2').ravel(); return a.tobytes(),ix.tobytes()+(b'\0\0' if len(ix)%2 else b'')
+def build(i):
+    """[outfits], [hair] for both levels of detail. Every outfit carries the skin that shows with it"""
+    reset(); MID.clear(); c=PP.CIV[i]; b=dict(mus='min'); b.update(c['b']); p=Person(**b); base,_=PP.Person(**b),0; k=p.top/1.72 if i in(9,10) else p.top/1.72; bf=[f for f,q in zip(BF,BG) if q in('body','helper-l-eye','helper-r-eye')]; O=[];Hs=[]
+    masks=[]
+    for suit,shoe,vest in WEAR[i]:
+        d=np.zeros(len(BV),bool)
+        for n in(suit,shoe): e=piece(n).dele; d[:len(e)]|=e
+        masks.append(d)
+    # one copy of the skin; each outfit lists the faces of it that show
+    p.cover=np.logical_and.reduce(masks); sf=[f for f in bf if not p.cover[f].all()]; used=np.unique(np.concatenate(sf)); mp=np.full(len(BV),-1); mp[used]=np.arange(len(used)); n=vnormals(p.V,bf); lip=p.hd[used]>.35
+    def tri(F): return np.array([t for f in F for t in ([mp[f[0]],mp[f[1]],mp[f[2]]],)+(([mp[f[0]],mp[f[2]],mp[f[3]]],) if len(f)>3 else ())],int).reshape(-1,3)
+    SK=[p.V[used],n[used],PW[used],tri(sf),np.ones(len(used),int),np.full(len(used),255),np.zeros((len(used),2))]
+    cell=np.where(lip,.0036,.0078); key=np.concatenate([np.floor(SK[0]/cell[:,None]).astype(int),lip[:,None].astype(int),(SK[1][:,2:3]>0).astype(int)],1); _,inv=np.unique(key,axis=0,return_inverse=True); inv=inv.ravel(); nn=inv.max()+1; cc=np.bincount(inv,minlength=nn)[:,None]; av=lambda A:np.stack([np.bincount(inv,A[:,q],nn) for q in range(A.shape[1])],1)/cc
+    def red(F): f=inv[F]; return f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])]
+    N2=av(SK[1]); N2/=np.maximum(np.linalg.norm(N2,axis=1,keepdims=True),1e-6); skin=[av(SK[0]),N2,av(SK[2]),red(SK[3]),np.ones(nn,int),np.full(nn,255),np.zeros((nn,2))]; Sf=[red(tri([f for f in bf if not m[f].all()])) if 1 else None for m in masks]
+    for (suit,shoe,vest),sfc in zip(WEAR[i],Sf):
+        a=cloth(p,suit,k,.0035); a=cluster(a,.0135 if len(a[0])>2600 else .008,70); b_=cluster(cloth(p,shoe,k,.002),.0075,40); L=[a,b_]
+        if vest:
+            p.L=[]; hem=np.minimum.reduce([p.zt-0.0,.46-p.arm,.24-p.nk,np.where(p.hd>.45,-1.,1.)]); cutgarment(p,hem,mat('#b4b4b4','plain',None,1,.15,mid=5),.034,wr=.003,seed=i); zz=p.zh+(p.zn-p.zh)*.33; cutgarment(p,np.minimum(.030-np.abs(p.V[:,2]-zz),.46-p.arm),mat('#c9cdc6',mid=7),.037,wr=0); L+=flat(p.L)
+        O.append((sfc,join(L)))
+    for h in LOCK[i]:
+        if h=='bald': p.L=[]; p.hair('bald','#888888',seed=i); Hs.append(join(flat(p.L)))
+        else:
+            M=cloth(p,h,k,.003); 
+            if h in('bob01','bob02'): # the long fringe hides the face from above: cut it above the eyes
+                e=p.eyeL; C=M[0][M[3]].mean(1); M[3]=M[3][~((C[:,1]<e[1]+.035)&(np.abs(C[:,0])<.064)&(C[:,2]<e[2]+.036+.012*np.sin(C[:,0]*140)))]; u_=np.unique(M[3]); mp=np.full(len(M[0]),-1); mp[u_]=np.arange(len(u_)); M=[mp[M[3]] if q==3 else M[q][u_] for q in range(7)]
+            Hs.append(cluster(M,.0115,40) if len(M[0])>2600 else M)
+    return p,skin,O,Hs
+def planes(D,widths):
+    """columns stored as differences, one byte plane at a time: the same data, far smaller once zipped"""
+    out=[]
+    for k,w in enumerate(widths):
+        c=D[k].astype(np.int64); d=np.diff(c,prepend=0)&(0xffff if w==2 else 0xff); 
+        if w==2: z=np.where(d<32768,d*2,(65536-d)*2-1); out+=[(z&255).astype('u1'),(z>>8).astype('u1')]
+        else: out.append(d.astype('u1'))
+    return np.concatenate(out).tobytes()
+def enc_v(b):
+    a=np.frombuffer(b,'u1').reshape(-1,24); h=a.reshape(-1,24)[:,[0,1,2,3,4,5]].copy().view('<u2'); u=a[:,20:24].copy().view('<u2'); return planes([h[:,0],h[:,1],h[:,2],u[:,0],u[:,1]]+[a[:,k] for k in range(6,20)],[2]*5+[1]*14)
+def enc_i(x): return planes([x[0::3],x[1::3],x[2::3]],[2,2,2])
+def tsort(f): f=np.array([np.roll(t,-int(np.argmin(t))) for t in f]); return f[np.lexsort((f[:,2],f[:,1],f[:,0]))]
+blob=bytearray(); J=dict(parts=PARTS,clips={},body=[],stride=24)
 def put(b):
     global blob; o=len(blob); blob+=b; blob+=b'\0'*(-len(blob)%4); return o
-for i in range(18):
-    p,V,N,F,M,ao,q,w=build(i); W=None; e=p.eyeL; B=dict(eye=[round(float(x),4) for x in e],top=round(float(p.top),3),cut=round(float(p.zh+(p.zn-p.zh)*.45),3),beard=PP.CIV[i]['s'].get('beard',0),sex=PP.CIV[i]['b']['sex'],lod=[])
-    for L in((V,N,F,M,ao,q,w),lod(V,N,F,M,ao,q,w,W,.042)):
-        v,x=pack(*L); B['lod'].append([put(v),len(L[0]),put(x),len(L[2])*3])
-    C=clips(i); fr=[]; k=0
+import os
+ONLY=[int(x) for x in sys.argv[1:]] or range(18)
+for i in ONLY:
+    p,skin,O,Hs=build(i); e=p.eyeL; B=dict(eye=[round(float(x),4) for x in e],top=round(float(p.top),3),cut=round(float(p.zh+(p.zn-p.zh)*.45),3),beard=PP.CIV[i]['s'].get('beard',0),sex=PP.CIV[i]['b']['sex'],lod=[])
+    def whole(o): f,M=O[o]; q=list(skin); q[3]=f; return join([q,M])
+    W0_=whole(0); aS=occl(skin,join([W0_,Hs[0]])); aO=[occl(O[o][1],join([whole(o),Hs[0]])) for o in range(len(O))]; aH=[occl(M,join([M,W0_])) for M in Hs]
+    for lv in(0,1):
+        V=[];X=[];nv=0;ni=0;R=dict(o=[],h=[])
+        def add(M,a):
+            global nv_
+            V.append(pack(M,a)[0]); return len(M[0])
+        if lv==0:
+            nv+=add(skin,aS)
+            for (f,M),a in zip(O,aO): g=np.concatenate([f,M[3]+nv]); nv+=add(M,a); g=tsort(g); X.append(g.astype('<u2').ravel()); R['o'].append([ni,g.size]); ni+=g.size
+        else:
+            for o in range(len(O)): A=whole(o); a=np.concatenate([aS,aO[o]]); M=cluster(A,.034,9); a=a[cKDTree(A[0]).query(M[0])[1]]; g=M[3]+nv; nv+=add(M,a); g=tsort(g); X.append(g.astype('<u2').ravel()); R['o'].append([ni,g.size]); ni+=g.size
+        for H_,a in zip(Hs,aH):
+            M=H_
+            if lv: M=cluster(H_,.024,9); a=a[cKDTree(H_[0]).query(M[0])[1]]
+            g=M[3]+nv; nv+=add(M,a); g=tsort(g); X.append(g.astype('<u2').ravel()); R['h'].append([ni,g.size]); ni+=g.size
+        assert nv<65536; B['lod'].append(dict(v=put(enc_v(b''.join(V))),n=nv,x=put(enc_i(np.concatenate(X))),c=ni,**R))
+    C=clips(i); fr=[]; k=0; M=whole(0); q,w=top4(M[2]); V=M[0]
     for nme,L in C.items():
         J['clips'][nme]=[k,len(L)]; k+=len(L)
         for P,post in L:
@@ -145,5 +218,5 @@ for i in range(18):
             if post: PR,pt=POST[post]; R=np.stack([np.concatenate([PR@m[:,:3],(PR@m[:,3]+pt)[:,None]],1) for m in R])
             v=np.einsum('vk,vkij,vj->vi',w,R[q],np.concatenate([V,np.ones((len(V),1))],1)); z=v[:,2].min() if post is None or True else 0; R[:,2,3]-=z-P.get('hop',0)
             fr.append(np.stack([FLIP@m for m in R]))
-    A=np.array(fr); Q=np.zeros(A.shape,'<i2'); Q[...,:3]=np.round(A[...,:3]*32000); Q[...,3]=np.round(A[...,3]*8192); B['pose']=put(Q.tobytes()); B['frames']=len(fr); J['body'].append(B); print(i,B['lod'],len(fr),len(blob),flush=True)
+    A=np.array(fr); Q=np.zeros(A.shape,'<i2'); Q[...,:3]=np.round(A[...,:3]*32000); Q[...,3]=np.round(A[...,3]*8192); B['pose']=put(Q.tobytes()); B['frames']=len(fr); J['body'].append(B); print(i,[(l['n'],l['o'],l['h']) for l in B['lod']],len(fr),len(blob),flush=True)
 import gzip,base64; J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); print(len(blob)); json.dump(J,open('../../art/people3d.json','w'),separators=(',',':'))

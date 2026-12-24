@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--on);outline-off
 #speed button{font-variant-numeric:tabular-nums}
 #panel .ask{background:var(--blood);color:#f3e9dc}
 #more{flex:none;border-left:1px solid var(--line);padding:0 14px}
+#hop{display:flex;gap:8px;width:min(560px,100%)}#hop>div{flex:1;display:flex;background:var(--pan);border:1px solid var(--line);border-radius:4px}#hop button{padding:0;flex:none;width:44px;font-size:24px;line-height:1}#hop button:nth-child(2){flex:1;width:auto;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}#hop>div:last-child button{color:#e3b49f}#hop .none button{color:#77746a!important}#hop button:active{background:rgba(233,229,216,.14)}body:has(#panel.open) #hop,body:has(#card.open) #hop,body:has(#filmp:not([hidden])) #hop{display:none}
 #zoom{position:fixed;right:8px;top:50%;transform:translateY(-50%);background:var(--pan);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column}
 #zoom button{width:44px;font-size:24px;padding:0}#zoom button+button{border-top:1px solid var(--line)}
 #card{width:min(560px,100%);background:var(--pan);border:1px solid var(--line);border-radius:4px;padding:10px 52px 11px 14px;position:relative}
@@ -83,6 +84,7 @@ body.menu #hud,body.menu #find,body.menu #town,body.menu #film,body.menu #snd,bo
 <div id="tags"></div><div id="hud">
   <div id="feed" aria-live="polite"></div>
   <div id="card" hidden><div id="cname"></div><div id="csub"></div><div id="cdo"></div><button id="clife">Life</button><button id="cx" aria-label="Stop following">&times;</button><div id="cmore"><div class="seg" id="ctabs"><button data-v="now">Now</button><button data-v="people">People</button><button data-v="mem">Memories</button><button id="cstory">Story</button></div><div id="cbody"></div></div></div>
+  <div id="hop"><div role="group" aria-label="Switch person"><button data-w="p" data-d="-1" aria-label="Previous person">&#8249;</button><button data-w="p" data-d="1" id="hopp">People</button><button data-w="p" data-d="1" aria-label="Next person">&#8250;</button></div><div role="group" aria-label="Switch zombie"><button data-w="z" data-d="-1" aria-label="Previous zombie">&#8249;</button><button data-w="z" data-d="1" id="hopz">Zombies</button><button data-w="z" data-d="1" aria-label="Next zombie">&#8250;</button></div></div>
   <div id="filmp" hidden>
     <div class="row"><span>Camera</span><div class="seg" id="fdir"><button data-v="0">You</button><button data-v="1">Director</button></div></div>
     <div class="row"><span>Action</span><div class="seg" id="fcalm"><button data-v="1">Slow it down</button><button data-v="0">Keep speed</button></div></div>
