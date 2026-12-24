@@ -137,7 +137,7 @@ The start menu offers Continue, New simulation and Settings, with a copy of the 
 
 - **The dead:** how far they see (about 8 to 36 metres by day), hearing, speed, toughness, how long infection takes, and arrivals from outside town. These can be changed at any time.
 - **The people:** nerve, kindness and how readily they form groups. These shift everyone, and each person keeps their own character. They can be changed at any time.
-- **The town:** when the first bites happen, how many first cases, food, guns, and survivors from outside. These are chosen when a simulation starts.
+- **The town:** when the first bites happen, how many first cases, food, and guns. These are chosen when a simulation starts. Survivors from outside can be changed at any time.
 
 Presets: Normal, Slow burn, Nightmare, Dog eat dog, Quiet town (no outbreak). The choices are saved with the town. Every setting changes a number the simulation already uses, listed in `js/rules.js`.
 
