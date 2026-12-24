@@ -82,7 +82,7 @@ Outcomes vary from a contained scare to nobody left. `npm run check -- 7` prints
     python people3d.py
     python pack.py
 
-`people3d.py` writes the skinned people (`art/people.bin`). The older sprite versions of people that `people.py` and `pack.py` also make are no longer used.
+`people3d.py` writes the skinned people (`art/people3d.json`). The older sprite versions of people that `people.py` and `pack.py` also make are no longer used.
 
 Run `node used-sprites.mjs` before `pack.py` if the town uses new sprites.
 
