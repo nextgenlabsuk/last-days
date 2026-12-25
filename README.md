@@ -98,6 +98,19 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Life after
+
+A group of three or more that lasts more than about a day starts to build, if it has food and somebody willing.
+
+- **Walls:** timber is stripped from empty houses and carried home. The wall goes up a piece at a time, then the gate shuts. The dead have to break the gate, and people fight them from behind it.
+- **Works:** rain barrels, a lookout tower, a sick bay and a radio mast. Each one does something: water, warning and better aim, healing, and contact.
+- **Rules:** everyone votes on strangers, food and the bitten. The rules change what the group does. A new leader means a new vote.
+- **Stealing:** some people take food at night. If they are caught, the others decide whether to put them out.
+- **Radio:** settlements can reach each other, hear about herds early, and raise people in Harrowby and Kirkfield, who may then come.
+- **A name:** a place that is walled, lived in and has works of its own gets a name.
+
+The Groups list shows what each has built and its rules. Small terraced gardens only have room for one or two works. The code is in `js/hold.js`.
+
 ## Step in
 
 The **Step in** button lets you set things off. You choose what and where; what people and the dead do about it is up to them.
@@ -215,6 +228,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/hold.js         walls, works, rules, radio and named settlements
     js/hand.js         the things you can set off with Step in
     js/choices.js      bitten people, running, going back and breaking point
     js/exodus.js       roadblocks, jams, evacuation buses and people walking home
