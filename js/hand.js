@@ -1,0 +1,59 @@
+// The watcher's hand: things you can set off. You choose what and where. What people and the dead do about it is up to them.
+import { W, H, FH } from './world.js'; import { TOWN, streetOf } from './plans.js';
+const R = Math.random, hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), pickR = L => L[Math.floor(R() * L.length)];
+/* key, name, what it does, what to tap (nothing: it happens at once) */
+export const HAND = [
+  ['food', 'Drop food', 'About 40 meals, by parachute', 'Tap where the food should land'],
+  ['meds', 'Drop medicine', 'Six packs, one for each bad wound', 'Tap where the medicine should land'],
+  ['arms', 'Drop weapons', 'A crate of tools, and guns if the town has any', 'Tap where the weapons should land'],
+  ['flare', 'Fire a flare', 'Everyone nearby sees it, the dead too', 'Tap where the flare should go up'],
+  ['alarm', 'Car alarm', 'Loud. It draws the dead until it stops', 'Tap a parked or abandoned car'],
+  ['radio', 'Radio message', 'Tell people to gather somewhere', 'Tap a public building: police, school, pub, shop, depot, surgery or farm'],
+  ['bell', 'School bell', 'Rings across town and pulls the dead to the school', '']
+];
+const BELL = { x: 112, y: 66 }, WHAT = { food: 'food', meds: 'medicine', arms: 'weapons' };
+export const Hand = {
+  /* somewhere outdoors and dry, as near as possible to where you tapped */
+  openNear(x, y) { const S = this.S, ok = (a, b) => a > 3 && b > 6 && a < W - 3 && b < H - 7 && S.w.roomAt[0][Math.floor(b) * W + Math.floor(a)] < 0 && S.nav.free(S.w.cell(a, b, 0)); for (let r = 0; r < 16; r += .7) for (let k = 0; k < (r ? 14 : 1); k++) { const a = k / 14 * 6.283 + r, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (ok(X, Y) && ok(X + .6, Y) && ok(X, Y + .6)) return [X, Y]; } return null; },
+  near_(x, y) { const S = this.S, p = S.nav.place(x, y); return p >= 0 ? S.w.places[p].name : streetOf(x, y); },
+  /* returns what happened, or what stopped it */
+  act(kind, x, y) {
+    const S = this.S; this.ht ??= 0; if (WHAT[kind]) { if ((this.drops || []).filter(d => d.air > 0).length > 2) return { no: 'Wait for the last ones to land' }; const q = this.openNear(x, y); if (!q) return { no: 'Nothing can land there' }; (this.drops ??= []).push({ k: kind, x: +q[0].toFixed(1), y: +q[1].toFixed(1), air: 11, n: kind === 'food' ? 40 : kind === 'meds' ? 6 : 0 }); this.sound('plane', { x: q[0], y: q[1], f: 0 }, .8, 6); return { ok: 'A plane is coming over' }; }
+    if (kind === 'flare') { const q = this.openNear(x, y); if (!q) return { no: 'Not there' }; (this.flares ??= []).push({ x: q[0], y: q[1], t: 0 }); this.sound('flare', { x: q[0], y: q[1], f: 0 }, .7, 4); this.say(`A red flare has gone up over ${this.near_(q[0], q[1])}`, 1); this.called(q[0], q[1], 'flare'); return { ok: 'Flare up' }; }
+    if (kind === 'alarm') { let b = null, bd = 7; for (const c of [...S.traffic.own.filter(c => !c.gone && !c.path && !c.wreck), ...this.wrecks.filter(w => w.kind !== 'bus')]) { const d = hyp(c.x - x, c.y - y); if (d < bd) { bd = d; b = c; } } if (!b) return { no: 'No car there. Tap closer to one' }; this.alarm = { x: b.x, y: b.y, h: b.h, t: 55, n: 0 }; this.say(`A car alarm is going off on ${streetOf(b.x, b.y)}`, 1); return { ok: 'Alarm on' }; }
+    if (kind === 'radio') { const pl = S.nav.place(x, y), i = pl >= 0 ? S.w.homes.findIndex(h => h.camp && h.place === pl) : -1; if (i < 0) return { no: 'Tap a public building people could hold' }; const n = this.rally(i); return { ok: n ? `Sent. ${n} household${n > 1 ? 's are' : ' is'} going` : 'Sent. Nobody is going' }; }
+    if (kind === 'bell') { this.ring = 60; this.say('The school bell is ringing', 1); return { ok: 'Ringing' }; } return { no: '' };
+  },
+  /* runs whether or not the outbreak has begun */
+  handTick(s) {
+    if (this.ht === undefined && !this.drops?.length) return; this.ht = (this.ht || 0) + s; const S = this.S;
+    for (const d of this.drops || []) if (d.air > 0 && (d.air -= s) <= 0) this.landed(d);
+    if (this.flares?.length) { for (const f of this.flares) { f.t += s; if ((f.n = (f.n || 0) - s) < 0) { f.n = 3; if (f.t < 34) this.noise(f, 50); } } this.flares = this.flares.filter(f => f.t < 40); }
+    const A = this.alarm; if (A) { A.t -= s; if ((A.n -= s) < 0) { A.n = 1.5; this.sound('alarm', { x: A.x, y: A.y, f: 0 }, .5, 3); this.noise({ x: A.x, y: A.y, loud: 1 }, 46); } if (A.t <= 0) this.alarm = null; else if (A.t < 40 && !A.who && this.started && R() < s * .06) { const b = S.P.filter(p => !p.off && p.age > 17 && !p.foe && !p.f && !(p.held > 0) && p.act?.k !== 'sleep' && hyp(p.x - A.x, p.y - A.y) < 40 && p.T.clever * .5 + p.T.brave * .6 > .6 && this.zeds.filter(z => !z.f && hyp(z.x - A.x, z.y - A.y) < 13).length < 2).sort((a, b) => hyp(a.x - A.x, a.y - A.y) - hyp(b.x - A.x, b.y - A.y))[0]; if (b) { A.who = b.id; this.interrupt(b); S.go(b, S.pseudo(A.x, A.y + 1.6, 270), { k: 'hush', run: 1, use: 1, min: .6, doing: 'Going to stop the alarm', on: 'Pulling the battery out' }); } } }
+    if (this.ring > 0) { this.ring -= s; if ((this.rn = (this.rn || 0) - s) < 0) { this.rn = 2.7; this.sound('schoolbell', { x: BELL.x, y: BELL.y, f: 1 }, .9, 6); this.noise({ ...BELL, f: 0, loud: 1 }, 125); } }
+  },
+  landed(d) {
+    const S = this.S, at = this.near_(d.x, d.y); d.air = 0; this.sound('thud', { x: d.x, y: d.y, f: 0 }, .9, 3); this.noise(d, 30); if (d.k === 'arms') { const g = S.rv.guns ? pickR([['shotgun'], ['pistol', 'pistol'], ['rifle']]) : []; this.stash ?? this.stock_(); this.stash.push({ at: -1, x: d.x, y: d.y, f: 0, n: 'The crate dropped by the plane', items: [...g, 'axe', 'crowbar', 'bat'], wood: 6, guns: g.length ? 1 : 0, army: 1, drop: 1 }); d.gone = 1; }
+    this.say(`A plane has dropped ${WHAT[d.k]} at ${at}`, 1); for (const p of S.P) if (!p.off && p.age > 15 && hyp(p.x - d.x, p.y - d.y) < 95 && R() < .75) { (d.seen ??= []).push(p.id); if (this.stash && d.k === 'arms') { const t = this.stash.at(-1); (t.told ??= []).push(p.id); } if (p.state === 'act' && !p.act?.work && !['sleep', 'brace', 'locked', 'crack', 'toilet', 'drop'].includes(p.act?.k)) p.left = Math.min(p.left, 1 + R() * 5); } this.drops = this.drops.filter(q => !q.gone);
+  },
+  /* one more thing a person might decide to do. Same scale as their other choices */
+  dropOption(p, add) {
+    if (!this.drops?.length || p.age < 17 || p.inf && this.stage(p) > .3) return; const S = this.S, F = p.needs.fear || 0; if (F > .8 || !S.clim.light && F > .2) return; const L = S.homes[p.home], b = this.drops.filter(d => !(d.air > 0) && d.n > 0 && (d.seen?.includes(p.id) || hyp(d.x - p.x, d.y - p.y) < 30)).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0]; if (!b) return; const bad = this.zeds.filter(z => !z.f && hyp(z.x - b.x, z.y - b.y) < 14).length, need = b.k === 'food' ? clamp(1 - L.food / Math.max(1, L.n * 6)) : clamp(.8 - (L.meds || 0) * .2) + (p.hp < .7 ? .3 : 0), others = S.P.filter(q => q !== p && q.home === p.home && !q.off && q.act?.k === 'drop').length; if (others > 1) return;
+    add((this.crisis >= 2 ? 1.0 : .55) + need * .8 + p.T.brave * .3 - p.T.worry * .25 - bad * (.22 - p.T.brave * .12) - hyp(b.x - p.x, b.y - p.y) * .004 - others * .25, () => S.go(p, S.pseudo(b.x + (R() - .5) * 1.6, b.y + .9, 270), { k: 'drop', d: this.drops.indexOf(b), dx: b.x, use: 1, run: this.crisis >= 2 ? 1 : 0, min: 3, doing: `Going for the dropped ${WHAT[b.k]}`, on: 'Emptying the crate' }));
+  },
+  handDone(p, a) {
+    const S = this.S; if (a.k === 'hush') { if (this.alarm) { this.alarm = null; S.remember(p, 'Shut the car alarm off', .7, undefined, 'good'); this.say(`${p.name} has stopped the car alarm`, 0, p.id); } return false; } if (a.k === 'signal') { for (const q of S.P) if (q !== p && !q.off && q.age > 15 && q.act?.k === 'signal' && q.state === 'act' && hyp(q.x - p.x, q.y - p.y) < 9) { const r = S.rel(p, q), o = S.rel(q, p); r.v = clamp(r.v + .18, -1, 1); o.v = clamp(o.v + .18, -1, 1); S.remember(p, `Met ${q.name} at the flare`, .6, q.id, 'good'); p.asked = 0; q.asked = 0; } return false; } if (a.k === 'rally') { this.arriveAt(p, a.i); return false; }
+    if (a.k !== 'drop') return false; const d = this.drops?.[a.d]; if (!d || d.x !== a.dx || !(d.n > 0)) { S.remember(p, 'Got to the crate too late', .5, undefined, 'bad'); return false; }
+    const q = S.P.find(q => q !== p && !q.off && q.home !== p.home && q.act?.k === 'drop' && q.act.d === a.d && q.state === 'act' && hyp(q.x - p.x, q.y - p.y) < 5 && (p.rel[q.id]?.v || 0) < .4); if (q && p.T.kind + q.T.kind < 1.15) { const w = o => o.T.brave * .6 + o.T.temper * .4 + (o.weapon?.gun ? .6 : o.weapon?.d || 0) + R() * .3, [a1, b1] = w(p) >= w(q) ? [p, q] : [q, p]; this.quarrel(p, q, 'the dropped crate', .25); this.say(`${a1.name} forced ${b1.name} away from the dropped ${WHAT[d.k]}`, 0, a1.id, b1.id); S.remember(b1, `${a1.first} drove me off the crate`, .8, a1.id, 'bad'); if (b1 === p) return false; this.interrupt(q); q.state = 'idle'; q.wait = .5; }
+    const L = S.homes[p.home], n = Math.min(d.n, d.k === 'food' ? 14 : 2); d.n -= n; if (d.k === 'food') L.food += n; else L.meds = (L.meds || 0) + n; S.remember(p, `Took ${n} ${d.k === 'food' ? 'meals' : 'packs of medicine'} from the dropped crate`, .75, undefined, 'good'); this.say(`${p.name} got ${n} ${d.k === 'food' ? 'meals' : `pack${n > 1 ? 's' : ''} of medicine`} from the crate`, 0, p.id); if (!(d.n > 0)) this.say(`The dropped ${WHAT[d.k]} is all gone`, 0); p.next = [() => { const s = S.find(p, S.homePlace(p), ['fridge', 'snack', 'sink', 'relax']) || this.spotIn(p, ['relax']); return s ? S.go(p, s, { k: 'unpack', run: 1, min: 3, doing: 'Carrying it home', on: 'Putting it away' }) : false; }]; return false;
+  },
+  /* a light in the sky: people on their own may come and see who else does */
+  called(x, y, k) { const S = this.S; if (this.crisis < 2) return; for (const p of S.P) { if (p.off || p.age < 17 || p.grp || p.foe || p.held > 0 || p.trek || p.f || p.act?.k === 'sleep' || p.inf && !p.inf.hide || (p.needs.fear || 0) > .7) continue; const d = hyp(p.x - x, p.y - y); if (d > 85 || p.T.social * .5 + p.T.brave * .4 + (p.needs.lonely || 0) * .3 - p.T.worry * .25 - d * .002 < .42 + R() * .25) continue; this.interrupt(p); S.go(p, S.pseudo(x + (R() - .5) * 5, y + (R() - .5) * 5, 0), { k: 'signal', min: 14, run: 1, doing: 'Heading for the flare', on: 'Waiting to see who comes' }); } },
+  /* "If you can hear this, go to": each household decides whether to believe it */
+  rally(i) {
+    const S = this.S, h = S.w.homes[i]; this.say(`A voice on the radio says to gather at ${h.addr}`, 1); if (this.crisis < 2) return 0; let n = 0; const done = new Set(); for (const p of S.P) { if (p.off || p.age < 18 || p.grp || p.home === i || done.has(p.home) || p.trek || p.foe || p.held > 0 || p.inf && !p.inf.hide) continue; done.add(p.home); if (!this.power && R() < .35) continue; const H_ = S.homes[p.home], trust = .36 + p.T.social * .25 + (1 - p.T.clever) * .2 + (H_.food < H_.n * 2 ? .25 : 0) + (S.P.some(q => q.home === p.home && q !== p && !q.off) ? 0 : .15) + (p.needs.fear || 0) * .15 - p.T.worry * .15; if (trust < .42 + R() * .25) continue; this.interrupt(p); const g = h.gate; if (S.go(p, S.pseudo(g[0] + (R() - .5) * 3, g[1], 90), { k: 'rally', i, min: 2, run: 1, doing: `Going to ${h.addr}, as the radio said`, on: 'Looking for the others' })) { n++; S.remember(p, `Heard on the radio to go to ${h.addr}`, .7); } } return n;
+  },
+  arriveAt(p, i) {
+    const S = this.S, h = S.w.homes[i], g = this.groups.find(g => S.w.homes[g.base].place === h.place); if (p.grp) return; if (g && this.members(g).length) { this.decide(p, g); return; } const G = { id: ++this.gid, base: i, n: h.addr, lead: p.id, born: Math.floor(S.min), rel: {}, trust: .6, fed: 1, lost: 0 }; this.groups.push(G); this.join(p, G, 1); this.say(`${p.name} was first to reach ${h.addr} and has opened it up`, 1, p.id);
+  }
+};
