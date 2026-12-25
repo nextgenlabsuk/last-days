@@ -98,6 +98,18 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Hard choices
+
+Nothing here is scripted. Each person weighs it with their own character and what they feel for whoever it is about.
+
+- **Somebody is bitten:** once the household knows, the adults there decide whether to look after them, shut them in a room or turn them out. The leader's voice counts for more. They may argue about it, and somebody who loves them may leave with them.
+- **Shut in a room:** if they turn, somebody goes in ready for it.
+- **Running:** people who flee while the dead have hold of someone they know are remembered for it.
+- **Going back:** when family are in trouble, people may go back for them. A friend can talk them out of it. Some stay put and have to live with that.
+- **Breaking point:** strain builds while things are bad. Some break down, some snap and shout (which carries), some panic and run outside, some take food and leave. A friend may sit with them.
+
+Under-16s are never bitten and never reach breaking point. The code is in `js/choices.js`.
+
 ## Getting out
 
 - **Roadblocks:** police close Harrowby Road and Kirkfield Road at the edge of town. Drivers may be turned back, try to ram it, or leave the car and walk.
@@ -191,6 +203,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/choices.js      bitten people, running, going back and breaking point
     js/exodus.js       roadblocks, jams, evacuation buses and people walking home
     js/fights.js       grabs, shoves, stamina, holding doors and crawlers
     js/haul.js         food running out, the dead building up, and buildings full of them

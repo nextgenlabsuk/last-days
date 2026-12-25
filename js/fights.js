@@ -19,7 +19,7 @@ export const Fights = {
   holders(v) { return this.zeds.filter(z => z.hold === v); },
   /* the dead get a grip */
   seize(z, v, n, sudden) {
-    z.hold = v; z.bt = (sudden ? .3 : .6) + R() * 1.0; z.sud = sudden ? 1 : 0; z.path = null; v.held = .4; v.foe = z; v.path = null; if (!v.floor && R() < (sudden ? .45 : .06) + (n - 1) * .16 + (1 - (v.wind ?? 1)) * .3 + (z.crawl ? .25 : 0)) { v.floor = 1; v.fell = .9; this.sound('thud', v, .5); }
+    if (!(v.held > 0)) v.near = this.bystanders(v); z.hold = v; z.bt = (sudden ? .3 : .6) + R() * 1.0; z.sud = sudden ? 1 : 0; z.path = null; v.held = .4; v.foe = z; v.path = null; if (!v.floor && R() < (sudden ? .45 : .06) + (n - 1) * .16 + (1 - (v.wind ?? 1)) * .3 + (z.crawl ? .25 : 0)) { v.floor = 1; v.fell = .9; this.sound('thud', v, .5); }
     v.doing = v.floor ? `On the ground, fighting off ${first(z)}` : `Struggling with ${first(z)}`;
   },
   /* one step of a struggle. False once it is over */
@@ -28,12 +28,12 @@ export const Fights = {
     const L = this.holders(v), n = L.length, d = hyp(v.x - z.x, v.y - z.y), gap = z.crawl ? 1.02 : v.floor ? .75 : .52; v.held = .4; v.grab = Math.max(v.grab || 0, .4); if (v.floor) v.fell = .9; z.t += s; z.anim = 'atk'; z.doing = z.crawl ? `Has ${v.first} by the ankle` : v.floor ? `On top of ${v.first}` : `Has hold of ${v.first}`; z.face = z.look2(v); if (!v.foe || !L.includes(v.foe)) v.foe = z; if (d > gap + .05) this.push(z, Math.atan2(v.y - z.y, v.x - z.x), Math.min(d - gap, s * 1.6)); else if (d < gap - .15) this.push(z, Math.atan2(z.y - v.y, z.x - v.x), Math.min(gap - d, s * 2));
     const sk = this.skill(v, n), h = clamp(.05 + sk * .50 - (n - 1) * .08 - (v.floor ? .06 : 0), .03, .5); if (R() < 1 - Math.exp(-h * s)) { this.free(v, z, sk); return false; }
     if ((z.bt -= s) > 0) return true; z.bt = 1.5 + R() * 1.2; this.noise(v, 11); if (R() < .4) this.sound(v.sex === 'f' ? 'scream_f' : 'scream_m', v, .34, 1.8); const r = R(), pb = clamp(.82 + (n - 1) * .08 + (v.floor ? .08 : 0) + (z.sud ? .1 : 0) - sk * .34 - (v.coat || 0) * .06, .3, .95);
-    if (r < pb) { const bad = !z.crawl && R() < .28 + (n - 1) * .06 + (v.floor ? .10 : 0); this.bite(v, z, bad ? 'bad' : z.crawl ? 'leg' : 'limb'); v.hp = (v.hp ?? 1) - (bad ? .5 : .26); this.sound('bite', v, .55); if (!v.f) this.stain(v.x, v.y, 0); if (!(v.bit > S.min)) { v.bit = S.min + 600; this.say(`${z.name} bit ${v.name}`, 0, v.id); } } else if (r < pb + (1 - pb) * .55) { this.bite(v, z, 'scratch'); v.hp = (v.hp ?? 1) - .08; }
-    if (v.hp <= 0) { z.hold = null; this.die(v, `Killed by ${z.name}`, z); for (const q of L) { q.hold = null; q.state = 'eat'; q.wait = 5 + R() * 9; q.anim = 'eat'; q.path = null; q.doing = 'Feeding'; } return true; } return true;
+    if (r < pb) { const bad = !z.crawl && R() < .28 + (n - 1) * .06 + (v.floor ? .10 : 0); this.leftBehind(v, 0, 1); this.bite(v, z, bad ? 'bad' : z.crawl ? 'leg' : 'limb'); v.hp = (v.hp ?? 1) - (bad ? .5 : .26); this.sound('bite', v, .55); if (!v.f) this.stain(v.x, v.y, 0); if (!(v.bit > S.min)) { v.bit = S.min + 600; this.say(`${z.name} bit ${v.name}`, 0, v.id); } } else if (r < pb + (1 - pb) * .55) { this.bite(v, z, 'scratch'); v.hp = (v.hp ?? 1) - .08; }
+    if (v.hp <= 0) { this.leftBehind(v, 1); z.hold = null; this.die(v, `Killed by ${z.name}`, z); for (const q of L) { q.hold = null; q.state = 'eat'; q.wait = 5 + R() * 9; q.anim = 'eat'; q.path = null; q.doing = 'Feeding'; } return true; } return true;
   },
   /* they get loose: a shove, and sometimes the weapon goes in as well */
   free(v, z, sk) {
-    const S = this.S; z.hold = null; const more = this.holders(v).length; v.wind = clamp((v.wind ?? 1) - .09); if (more) { v.foe = this.holders(v)[0]; } else { v.shoved = v.floor ? 0 : .5; v.held = 0; v.grab = v.floor ? .9 : .4; v.fell = v.floor ? .7 : 0; v.floor = 0; v.foe = z; v.doing = `Fighting off ${first(z)}`; }
+    const S = this.S; z.hold = null; const more = this.holders(v).length; v.wind = clamp((v.wind ?? 1) - .09); if (more) { v.foe = this.holders(v)[0]; } else { this.leftBehind(v, 0); v.shoved = v.floor ? 0 : .5; v.held = 0; v.grab = v.floor ? .9 : .4; v.fell = v.floor ? .7 : 0; v.floor = 0; v.foe = z; v.doing = `Fighting off ${first(z)}`; }
     this.sound(v.sex === 'f' ? 'grunt_f' : 'grunt_m', v, .3, 1.2); if (!(v.freed > S.min)) { v.freed = S.min + 300; S.remember(v, `Fought free of ${first(z)}`, .75, z.who, 'good'); } if (v.weapon && !v.weapon.gun && R() < .25 + sk * .45) this.hit(v, z, sk); if (this.zeds.includes(z)) this.shove(z, v, .5 + R() * .5 + v.T.brave * .2, .10 + v.T.brave * .18);
   },
   shove(z, v, d, fall) { this.push(z, Math.atan2(z.y - v.y, z.x - v.x), d); z.path = null; z.stun = Math.max(z.stun || 0, .35 + R() * .5); if (!z.crawl && R() < fall) this.topple(z); },
@@ -42,7 +42,7 @@ export const Fights = {
   low: z => z.fell > 0 || z.crawl,
   /* what a blow does besides harm */
   after(v, z, w) {
-    if (!v.trooper) v.wind = clamp((v.wind ?? 1) - .022 - (w?.d > .55 ? .02 : 0)); if (z.hold && z.hold !== v && z.stun > .5) { const q = z.hold; z.hold = null; if (!q.trooper && !v.trooper && !(q.pulled > this.S.min)) { q.pulled = this.S.min + 200; this.S.remember(q, `${v.first} pulled one of them off me`, .9, v.id, 'good'); const r = this.S.rel(q, v); r.v = clamp(r.v + .25, -1, 1); this.say(`${v.name} pulled ${z.name} off ${q.name}`, 0, v.id, q.id); } }
+    v.helped = this.S.min;     if (!v.trooper) v.wind = clamp((v.wind ?? 1) - .022 - (w?.d > .55 ? .02 : 0)); if (z.hold && z.hold !== v && z.stun > .5) { const q = z.hold; z.hold = null; if (!q.trooper && !v.trooper && !(q.pulled > this.S.min)) { q.pulled = this.S.min + 200; this.S.remember(q, `${v.first} pulled one of them off me`, .9, v.id, 'good'); const r = this.S.rel(q, v); r.v = clamp(r.v + .25, -1, 1); this.say(`${v.name} pulled ${z.name} off ${q.name}`, 0, v.id, q.id); } }
     if (z.crawl || z.fell > 0) return; if (z.hp < 1.3 && R() < (['axe', 'spade'].includes(w?.s) ? .16 : .07)) this.cripple(z); else if (w?.d >= .4 && R() < .3) { this.push(z, Math.atan2(z.y - v.y, z.x - v.x), .3); if (R() < .22) this.topple(z); }
   },
   /* ---- holding a door shut */
