@@ -25,5 +25,5 @@ export const Haul = {
   /* anyone still alive has learned something: up to a quarter better in a fight after a week */
   learned() { return Math.min(.24, this.fallen() * .035); },
   /* tins do not last, so careful people wait longer between meals */
-  ration(p) { const H = this.S.homes[p.home]; return this.crisis < 4 || p.age < 16 ? 1 : clamp(.45 + H.food / Math.max(1, H.n) * .22, .45, 1); }
+  ration(p) { const H = this.S.homes[p.home]; return this.crisis < 4 || p.age < 16 ? 1 : clamp((.45 + H.food / Math.max(1, H.n) * .22) * this.lawRation(p), .4, 1); }
 };
