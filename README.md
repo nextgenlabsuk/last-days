@@ -98,6 +98,18 @@ The code is in `js/farm.js`.
 
 The code is in `js/haul.js`.
 
+## Step in
+
+The **Step in** button lets you set things off. You choose what and where; what people and the dead do about it is up to them.
+
+- **Drop food, medicine or weapons:** a crate comes down by parachute. People who saw it may go for it, and may fight over it.
+- **Flare:** people on their own may come to see who else does. The dead come too.
+- **Car alarm:** tap a parked or abandoned car. Somebody may go out and stop it.
+- **Radio message:** tap a public building. Each household decides whether to believe it.
+- **School bell:** pulls the dead across town to the school, even from a door they are hammering on.
+
+It works before the outbreak as well. Everything goes in the events and the diary. The code is in `js/hand.js`.
+
 ## Hard choices
 
 Nothing here is scripted. Each person weighs it with their own character and what they feel for whoever it is about.
@@ -203,6 +215,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/farm.js         wheat, farm work, the farmers and the tractor
     js/groups.js       survivor groups, leaders, trade, raids, burials, farming
     js/arrivals.js     survivors walking in from Harrowby and Kirkfield
+    js/hand.js         the things you can set off with Step in
     js/choices.js      bitten people, running, going back and breaking point
     js/exodus.js       roadblocks, jams, evacuation buses and people walking home
     js/fights.js       grabs, shoves, stamina, holding doors and crawlers
