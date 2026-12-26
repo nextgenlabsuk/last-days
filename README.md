@@ -214,6 +214,17 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
 - **Frame** crops to 16:9, 9:16 or 2.39:1. **Captions** name people and events in the picture.
 - **Record** saves a video with sound, without the buttons, for up to 5 minutes. It is made on the device and nothing is uploaded. MP4 where the browser supports it, otherwise WebM.
 
+### Clips that film themselves
+
+**Film > Find clips for me** runs the town ahead and films good moments in 9:16 (1080 by 1920, or 720 by 1280 on slower devices), about 20 to 35 seconds each, up to 10 in one go.
+
+- The simulation knows some things before they happen: when a bite will turn, whether a gate is about to give, whether a bus will make it. So filming starts just before, not after.
+- It looks for hidden bites being found, people turning, bodies getting up, ambushes, sieges, gates breaking, bus crashes, arguments over a bite, people turned out, people going back for somebody, strangers at the gate, breakdowns, and people walking home. It never causes any of them. A take that comes to nothing is thrown away. It does not choose under-16s as the subject.
+- Each clip has a title for the first few seconds, captions, the day and the number left alive, and a question at the end. Night scenes are brightened in the video only.
+- **My clips** lists them to watch, save, share, or delete, with post text to copy. Up to 20 are kept in the browser's own storage. Nothing is uploaded or posted.
+- When a town is finished it starts a new one. **Put my town back** returns to the town as it was before.
+- The page has to stay open and in front. If the tab is hidden, that take is dropped.
+
 ## Layout
 
     index.html         page and interface
@@ -242,6 +253,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
     js/recorder.js     video recording, framing and captions
+    js/clips.js        finds moments and films them, and stores the finished clips
     js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
     js/music.js        the generated piano and strings score
     js/theme.js        the start menu's track, which fades out when the game starts
