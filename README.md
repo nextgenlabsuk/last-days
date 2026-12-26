@@ -119,7 +119,7 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 - **Or be a resident:** anyone over 18 who is in town.
 - You choose whether the first bites come on day 1, about day 3 or after a week. Until then there is a shop with a daily limit, sheds, cupboards, tools and timber, and paid work for some backgrounds.
 - What you can do depends on where you stand: eat, drink, sleep, search, buy, steal (people notice), board up, hold a door, go up and down stairs, talk, warn people, share food and weapons, finish off a body, wait for the evacuation bus or drive out.
-- You live by the town's rules: the same hunger, thirst, tiredness, cold, breath, bites and infection as everybody else. There is no cure to find.
+- You live by the town's rules: the same hunger, thirst, tiredness, cold, stamina, bites and infection as everybody else. There is no cure to find.
 - If you die or get out, carry on as somebody else in the same town, make somebody new, or watch.
 
 | | Xbox controller | Keyboard and mouse | Touch |
@@ -131,10 +131,29 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 | Aim, shoot | LT, RT | Right mouse, F | Shoot button |
 | Hide, bag | B, Y | C, I | Buttons |
 | Switch weapon | LB, RB | Q | Tap the weapon |
+| Build, stop building | View, B | B, C | Build, Done buttons |
+| Choose a piece, turn it, place it | D-pad, X, A | Up, down arrows, R, E | Tap the piece, Turn, Place. Tap the ground to move it |
 | Eat, medical pack | D-pad left, right | 1, 3 | Bag |
 | Look, zoom | Right stick | Mouse wheel | Right thumb, pinch |
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
+
+## Building
+
+Press **Build** while playing. Cut down trees with an axe for planks (4 to 8 a tree). Axes turn up in sheds and the shop, and the joiner starts with one. Chopping and hammering are loud.
+
+| Piece | Planks | |
+|---|---|---|
+| Foundation | 4 | Two metres square. They snap together, up to 80 |
+| Wall, doorway, window wall | 2 each | Fit on the edge of a foundation |
+| Ceiling | 2 | Needs a wall or another ceiling next to it |
+| Bed, crate | 2 each | Go on a foundation |
+| Fence, gate, barricade | 2 each | Go anywhere outdoors. You can see and fight over a barricade |
+| Campfire | 2 | Keeps you warm for eight hours, longer if you feed it |
+
+A shelter with walls all round, a door and a ceiling over every foundation is warm, and hides you from the dead unless they see you through a window. The dead cannot open doors or gates, but they batter whatever is in the way and it does give out. Pieces can be mended or taken down. Everything is saved with the town.
+
+You cannot build in occupied gardens, on the river, on a road that cars still use, or in a way that shuts other people in. Cars smash through what they hit. Shelters are one storey. Only the person you play builds; residents board up houses as before. The code is in `js/build.js`.
 
 ## Step in
 
@@ -278,6 +297,7 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
     js/recorder.js     video recording, framing and captions
+    js/build.js        foundations, walls, fences, fires and felled trees
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
     js/control.js      controller, keyboard, mouse and touch input
     js/playui.js       the play screen, bag, character maker and end screen

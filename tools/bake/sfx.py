@@ -30,6 +30,7 @@ S['smash']=[trim(mix((load(f'impactWood_heavy_00{i}',rate=.8),1,0),(load(f'impac
 S['bang']=[trim(load(f'impactWood_heavy_00{i}',rate=.78)) for i in range(5)]; S['thud']=[trim(load(f'impactSoft_heavy_00{i}',rate=.9)) for i in range(5)]
 S['hit']=[trim(mix((load(f'impactPunch_heavy_00{i}'),1,0),(load(f'squish-{i%5+1}'),.4,.015))) for i in range(5)]; S['swing']=[trim(load(n)) for n in ['whoosh-2','whoosh-5']]+[trim(load('whoosh-5',rate=.85))]
 S['hammer']=[trim(load(f'hammer-{i}')) for i in (1,2,3,4,5)]
+S['axe']=[trim(load(f'wood_chop-{i}')) for i in (2,3,4)]+[trim(mix((load('wood_chop-3',rate=.9),1,0),(load('chop'),.6,.0)))]; S['tree']=[trim(mix((load(c,rate=.55),.55,0),(load('twig_snap-1',rate=.6),.8,.75),(load('leaves-4',rate=.8),.8,.9),(load(f'impactWood_heavy_00{i}',rate=.5),1,1.7),(load(f'leaves-{i+1}',rate=.75),.9,1.72)),-48) for i,c in ((1,'creak1'),(2,'creak3'))]
 S['shot']=[trim(mix((load(n),1,0),(load(c,hp=1500),.10,.55)),-50) for n,c in (('gunshot-2','casing-1'),('gunshot-3','casing-2'))]+[trim(load('gunshot-3',rate=1.07),-50)]
 S['shotgun']=[trim(mix((load(n,rate=.84),1,0),(load('impactPunch_heavy_001',rate=.6),.6,0)),-50) for n in ('gunshot-1','gunshot-4')]
 S['reload']=[trim(load(f'reload-{i}')) for i in (1,2,3,4)]
