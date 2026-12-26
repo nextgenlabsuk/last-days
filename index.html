@@ -129,7 +129,7 @@ body.menu #hud,body.menu #find,body.menu #town,body.menu #act,body.menu #film,bo
 <div id="take" hidden><video id="tv" controls playsinline></video><p id="tinfo"></p><div class="row last"><button id="tshare">Share</button><a id="tsave">Save video</a><button id="tdrop">Discard</button></div></div>
 <style>
 /* ---- playing as somebody */
-#play,#ptouch,.psheet{display:none}body.playing #play{display:block}body.playing #ptouch{display:block}.psheet.open{display:flex}
+#play,#ptouch,.psheet{display:none}body.playing #play{display:block}body.playing #ptouch{display:block}body.playing.aiming #ptouch{cursor:crosshair}.psheet.open{display:flex}
 body.playing #hud,body.playing #find,body.playing #town,body.playing #act,body.playing #film,body.playing #zoom,body.playing #tags,body.playing #tally,body.playing #toast,body.playing #snd,body.making #hud,body.making #find,body.making #town,body.making #act,body.making #film,body.making #zoom,body.making #tags,body.making #tally,body.making #toast,body.making #snd{display:none!important}
 #ptouch{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #play{position:fixed;inset:0;pointer-events:none;-webkit-user-select:none;user-select:none;--sl:max(10px,env(safe-area-inset-left));--sr:max(10px,env(safe-area-inset-right));--st:max(10px,env(safe-area-inset-top));--sb:max(12px,env(safe-area-inset-bottom))}#play button{pointer-events:auto;touch-action:none}

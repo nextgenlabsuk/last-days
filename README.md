@@ -128,7 +128,8 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 | Do the highlighted thing | A | E | Tap it |
 | Choose another | D-pad up, down | Up, down arrows | Tap it |
 | Hit, shove, break free | X | Space or click | Hit button, or tap one of the dead |
-| Aim, shoot | LT, RT | Right mouse, F | Shoot button |
+| Aim | Hold LT, point with the right stick | Hold right mouse, point with the mouse | Hold the red button and drag |
+| Shoot | RT | Click while aiming, or F for the nearest | Let go. Or just tap for the nearest |
 | Hide, bag | B, Y | C, I | Buttons |
 | Switch weapon | LB, RB | Q | Tap the weapon |
 | Build, stop building | View, B | B, C | Build, Done buttons |
@@ -137,6 +138,16 @@ The Groups list shows what each has built and its rules. Small terraced gardens 
 | Look, zoom | Right stick | Mouse wheel | Right thumb, pinch |
 
 A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
+
+## Weapons and aiming
+
+Whatever you carry is in your hands: 14 weapons and tools, each with its own shape (`js/arms3d.js`). Aim and you can walk one way while pointing another. The dotted line shows where the shot will go, and the two lines beside it how far it may stray: hold still and they close up. It turns red when something is in the way of it. Every shot uses a bullet and makes a noise, hit or miss. Bullets pass by living people.
+
+## Animals
+
+Sheep and hens at Mill Farm, rabbits in the fields, deer and a fox in each wood. They graze, keep to their herds, and run from people, loud noises, cars and the dead. Creep up and you get closer. Foxes come out at night and hunt rabbits and hens, and the dead kill whatever they catch.
+
+You can hunt them, and butcher them with a knife, cleaver or axe for meat. Killing the farm's animals is stealing if you are seen. Hungry residents may walk out and kill a sheep too. Wild animals slowly come back; the farm's do not. The code is in `js/wildlife.js` and `js/beasts.js`.
 
 ## Building
 
@@ -297,6 +308,9 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
     js/recorder.js     video recording, framing and captions
+    js/arms3d.js       the shape of every weapon and tool
+    js/wildlife.js     how the animals behave
+    js/beasts.js       how the animals are drawn
     js/build.js        foundations, walls, fences, fires and felled trees
     js/hero.js         the person you play: movement, actions, bag, fighting, character creation
     js/control.js      controller, keyboard, mouse and touch input

@@ -9,6 +9,10 @@ They came through the npm package game-sound-effects 0.2.6, whose README states 
 Source files used:
 freesound/casing-1.mp3
 freesound/casing-2.mp3
+freesound/chicken-1.mp3
+freesound/chicken-2.mp3
+freesound/chicken-3.mp3
+freesound/chicken-4.mp3
 freesound/firework-1.mp3
 freesound/frying_sizzle-2.mp3
 freesound/gasp-1.mp3
@@ -156,6 +160,8 @@ opengameart/roar-1.mp3
 opengameart/roar-4.mp3
 opengameart/roar-5.mp3
 opengameart/scream-1.mp3
+opengameart/sheep-1.mp3
+opengameart/sheep-2.mp3
 opengameart/siren-1.mp3
 opengameart/spray-1.mp3
 opengameart/squish-1.mp3

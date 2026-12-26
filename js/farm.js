@@ -57,8 +57,8 @@ export class Farm {
     }
   }
   /* somebody else's crop */
-  caught(p, n) {
-    const S = this.S, O = S.ob, L = S.P.filter(q => !q.off && q.home === this.home && q.age > 15 && hyp(q.x - p.x, q.y - p.y) < 45), own = S.P.some(q => !q.off && q.home === this.home); if (!own || !L.length || p.seen_ > S.min - 600 || R() > .5) return; p.seen_ = S.min; const q = L[0], g = O.groupOf(p), o = O.groupOf(q); S.rel(q, p).v = clamp(S.rel(q, p).v - .4, -1, 1); if (g && o) { g.rel[o.id] = clamp((g.rel[o.id] || 0) - .1, -1, 1); o.rel[g.id] = clamp((o.rel[g.id] || 0) - .35, -1, 1); } S.event(`${q.name} caught ${p.name} stealing wheat from Mill Farm's fields`, q.id, p.id); S.log.at(-1).big = 1; S.remember(q, `Caught ${p.name} stealing our wheat`, .7, p.id, 'bad'); S.remember(p, 'Got caught taking wheat', .6, q.id, 'bad');
+  caught(p, n, what = 'wheat') {
+    const S = this.S, O = S.ob, L = S.P.filter(q => !q.off && q.home === this.home && q.age > 15 && hyp(q.x - p.x, q.y - p.y) < 45), own = S.P.some(q => !q.off && q.home === this.home); if (!own || !L.length || p.seen_ > S.min - 600 || R() > .5) return; p.seen_ = S.min; const q = L[0], g = O.groupOf(p), o = O.groupOf(q); S.rel(q, p).v = clamp(S.rel(q, p).v - .4, -1, 1); if (g && o) { g.rel[o.id] = clamp((g.rel[o.id] || 0) - .1, -1, 1); o.rel[g.id] = clamp((o.rel[g.id] || 0) - .35, -1, 1); } S.event(`${q.name} caught ${p.name} stealing ${what} from Mill Farm`, q.id, p.id); S.log.at(-1).big = 1; S.remember(q, `Caught ${p.name} stealing ${what} from us`, .7, p.id, 'bad'); S.remember(p, `Got caught taking ${what}`, .6, q.id, 'bad');
   }
   /* two people have always lived here. Only in towns that start from day one */
   settle() {
