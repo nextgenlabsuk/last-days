@@ -1,2 +1,3 @@
-import { MAKE } from './synth.js';
-for (const k of Object.keys(MAKE).sort((a, b) => (/crowd|yard|tv|engine|plane|groan|wail|hunger|rattle|lunge|bite|drag|snarl|moan|rasp|gurgle|shriek|horde|thunder/.test(a) - /crowd|yard|tv|engine|plane|groan|wail|hunger|rattle|lunge|bite|drag|snarl|moan|rasp|gurgle|shriek|horde|thunder/.test(b)))) { const r = MAKE[k](), L = Array.isArray(r) ? r : [r]; postMessage({ k, L }, L.map(a => a.buffer)); } postMessage({ done: 1 });
+import { MAKE } from './synth.js'; import { REAL } from './sounds.js';
+// what has no recording first; the rest is only needed if the recordings do not load
+for (const k of Object.keys(MAKE).sort((a, b) => !!REAL[a] - !!REAL[b] || (/crowd|yard|tv|engine|plane|groan|wail|hunger|rattle|lunge|bite|drag|snarl|moan|rasp|gurgle|shriek|horde|thunder/.test(a) - /crowd|yard|tv|engine|plane|groan|wail|hunger|rattle|lunge|bite|drag|snarl|moan|rasp|gurgle|shriek|horde|thunder/.test(b)))) { const r = MAKE[k](), L = Array.isArray(r) ? r : [r]; postMessage({ k, L }, L.map(a => a.buffer)); } postMessage({ done: 1 });
