@@ -111,6 +111,31 @@ A group of three or more that lasts more than about a day starts to build, if it
 
 The Groups list shows what each has built and its rules. Small terraced gardens only have room for one or two works. The code is in `js/hold.js`.
 
+## Playing as someone
+
+**Play as someone** on the start menu, **Play as** on a person's card, or **More > Play as**. Watching the town still works exactly as before.
+
+- **Make a character:** name, body, age, skin, hair, clothes, one of six backgrounds and two strengths. On day 1 they take over a house where somebody lives alone; later they arrive as a newcomer. The last character you made is remembered for the next town.
+- **Or be a resident:** anyone over 18 who is in town.
+- You choose whether the first bites come on day 1, about day 3 or after a week. Until then there is a shop with a daily limit, sheds, cupboards, tools and timber, and paid work for some backgrounds.
+- What you can do depends on where you stand: eat, drink, sleep, search, buy, steal (people notice), board up, hold a door, go up and down stairs, talk, warn people, share food and weapons, finish off a body, wait for the evacuation bus or drive out.
+- You live by the town's rules: the same hunger, thirst, tiredness, cold, breath, bites and infection as everybody else. There is no cure to find.
+- If you die or get out, carry on as somebody else in the same town, make somebody new, or watch.
+
+| | Xbox controller | Keyboard and mouse | Touch |
+|---|---|---|---|
+| Walk, run | Left stick, push right over to run | WASD or arrows left and right, Shift | Left thumb, push further to run. Or tap the ground, twice to run |
+| Do the highlighted thing | A | E | Tap it |
+| Choose another | D-pad up, down | Up, down arrows | Tap it |
+| Hit, shove, break free | X | Space or click | Hit button, or tap one of the dead |
+| Aim, shoot | LT, RT | Right mouse, F | Shoot button |
+| Hide, bag | B, Y | C, I | Buttons |
+| Switch weapon | LB, RB | Q | Tap the weapon |
+| Eat, medical pack | D-pad left, right | 1, 3 | Bag |
+| Look, zoom | Right stick | Mouse wheel | Right thumb, pinch |
+
+A controller also works in the menus and while watching: left stick moves the camera, right stick zooms, bumpers switch people, triggers switch zombies, A plays as whoever you are following. Embedded pages can be refused controller access by the browser; the GitHub Pages address is not embedded.
+
 ## Step in
 
 The **Step in** button lets you set things off. You choose what and where; what people and the dead do about it is up to them.
@@ -253,6 +278,9 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/book.js         story, diary and numbers screens
     js/director.js     automatic camera and planned moves
     js/recorder.js     video recording, framing and captions
+    js/hero.js         the person you play: movement, actions, bag, fighting, character creation
+    js/control.js      controller, keyboard, mouse and touch input
+    js/playui.js       the play screen, bag, character maker and end screen
     js/clips.js        finds moments and films them, and stores the finished clips
     js/figures.js      the 3D people: skinned meshes, blended poses, faces, clothes, shadows
     js/music.js        the generated piano and strings score
