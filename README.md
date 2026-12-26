@@ -286,7 +286,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
     js/music.js        the generated piano and strings score
     js/theme.js        the start menu's track, which fades out when the game starts
     js/sound.js        positional sound: what you hear depends on where the camera is
-    js/synth.js        generates every sound effect from scratch (no recordings)
+    js/sounds.js       where each recorded sound starts in audio/real.mp3 (written by tools/bake/sfx.py)
+    js/synth.js        makes the few sounds with no recording, and stands in if the recordings do not load
     js/lighting.js     lamps, daylight indoors, sun shadows
     js/render.js       WebGL 2 sprite renderer
     js/main.js         loop, camera, input, interface
@@ -311,6 +312,8 @@ Every line is something the simulation did. Nothing is added for effect. Towns s
 Run `node used-sprites.mjs` before `pack.py` if the town uses new sprites.
 
 ## Credits
+
+Sound effects: recordings released under CC0 by [Kenney](https://kenney.nl), authors on [OpenGameArt](https://opengameart.org) and [Freesound](https://freesound.org) authors through FSD50K, trimmed, layered and re-pitched here. Every source file is listed in `audio/credits.txt`.
 
 Start menu track: "Breath Behind The Door" (`audio/menu.mp3`), supplied by the repository owner.
 
