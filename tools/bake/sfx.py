@@ -51,6 +51,7 @@ S['scream_f']=[trim(load('scream-1')),trim(load('scream-1',rate=1.07)),trim(load
 S['grunt_f']=[trim(load('gasp-1',rate=1.12)),trim(load('gasp-2',rate=1.25)),trim(load('breath-1',rate=1.05))]; S['grunt_m']=[trim(load('gasp-1',rate=.86)),trim(load('gasp-2',rate=.92)),trim(load('breath-1',rate=.85))]
 S['thunder']=[trim(load('thunder-1'),-50),trim(load('thunder-1',rate=.82),-50)]; S['sparrow']=[trim(load('bird-5')),trim(load('bird-4',rate=1.15))]; S['robin']=[trim(load('bird-1',b=3.4)),trim(load('bird-2',b=3.4)),trim(load('bird-3'))]
 S['owl']=[trim(load('owl-2')),trim(load('owl-1',b=3.6))]; S['dog']=[trim(load(f'dog-{i}')) for i in (1,3,4)]; S['crow']=[trim(load('crow-1')),trim(load('crow-1',rate=.9))]
+S['baa']=[trim(load('sheep-1',b=2.4)),trim(load('sheep-2',b=2.4)),trim(load('sheep-1',rate=1.12,b=2.2)),trim(load('sheep-2',rate=.9,b=2.4))]; S['cluck']=[trim(load(f'chicken-{i}',b=2.0)) for i in (1,2,3,4)]
 S['church']=[trim(load('impactBell_heavy_000',rate=.42),-46)]; S['shopbell']=[trim(load('bell-3')),trim(load('bell-3',rate=1.08))]
 S['hiss']=[trim(load(f'hiss-{i}')) for i in (2,3)]; S['keys']=[trim(load('typing-1',b=2.2))]; S['box']=[trim(load(f'impactSoft_medium_00{i}')) for i in (0,1,2)]+[trim(load(f'impactGeneric_light_00{i}')) for i in (0,1)]
 S['water']=[trim(load('water_flow-1',b=2.6)),trim(load('pour-1',b=2.6))]; S['flush']=[trim(load(f'toilet_flush-{i}')) for i in (1,3)]; S['plates']=[trim(load(f'dishes-{i}')) for i in (1,2,3,4)]; S['page']=[trim(load(f'page_turn-{i}')) for i in range(1,6)]
