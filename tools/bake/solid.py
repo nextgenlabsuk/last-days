@@ -1,7 +1,7 @@
 """Real 3D versions of the scenery, for the first and third person view.
 Runs the same model scripts as the sprites, but keeps the shapes instead of taking their picture.
 Usage: python3 solid.py names.json ../../view3d/solid.json   (names.json: list of model names wanted)"""
-import sys,json,math,random,gzip,base64,os
+import builtins,sys,json,math,random,gzip,base64,os
 import numpy as np
 import core
 from core import *
@@ -165,13 +165,30 @@ if __name__=='__main__':
         for n in('wallcivic','allcivic','civic','allc'):
             if callable(getattr(civic,n,None)): L+=getattr(civic,n)(); break
     except Exception as e: print('civic',repr(e))
-    for k in('hatch','saloon','estate','van'): it=Item(k); cars.car(k)(it); L.append(it)
-    for k,b in(('wreckA','hatch'),('wreckB','saloon')): it=Item(k); cars.car(b,True)(it); L.append(it)
+    import re,hold,own,country,camp,farm,harrowby,homesign
+    import open as open_   # tools/bake/open.py: stacks, trailers and the scarecrow
+    L+=hold.holds()
+    mk_=P_.mk; fl={}
+    def put(t,A=(0,)): L.extend(mk_(t[0],t[1],t[2] if len(t)>2 else A))
+    import places
+    for t in(('pump',places.pump,(0,1)),('canopy',places.canopy),('cpost',places.cpost),('totem',places.totem),('cage',places.cage),('hbed',places.hbed,(0,1)),('drip',places.drip),('screen',places.screen,(0,1)),('timber',places.timber,(0,1)),('tools',places.tools,(0,1)),('paint',places.paint,(0,1)),('cement',places.bags),('belfry',places.tower_),('pew',places.pew,(1,2)),('altar',places.altar,(0,1)),('font',places.font),('stoneA',places.stone(0),(0,1)),('stoneB',places.stone(1),(0,1)),('stoneC',places.stone(2)),('notice',places.notice),('tent',places.tent,(0,1)),('mcrate',places.mcrate),('sandb',places.sandb,(0,1)),('wire',places.wire,(0,1)),('heli',places.heli),('flood',places.flood),('stackA',places.stack(0),(0,1)),('stackB',places.stack(4),(0,1)),('tyres',places.tyres),('skip',places.skip),('tfence',places.tfence,(0,1)),
+        ('drywall',country.wall,(0,1)),('gatew',country.gate,(0,1)),('bale',country.bale,(0,1)),('trough',country.trough),('logs',country.logs),('strawst',open_.stack,(0,1)),('trailer',open_.trailer,(0,1)),('scarecrow',open_.crow),('grave',camp.grave,(0,1)),('bedroll',camp.bedroll,(1,2)),('plot',camp.plot),('crops',camp.crops),('firepit',camp.fire),
+        ('cross',harrowby.cross),('stall',harrowby.stall('#c8c0ae','#7a3a34',1),(0,1)),('stallB',harrowby.stall('#c8c0ae','#3f5f4a',5),(0,1)),('planter',harrowby.planter,(0,1)),('kiosk',harrowby.kiosk),('yhome',homesign.sign,(0,1)),
+        ('yfence',own.fence,(0,1)),('ybarr',own.barr,(0,1)),('ylog',own.wall,(0,1)),('ywin',own.win,(0,1)),('yfound',own.found,(0,1)),('yceil',own.ceil,(0,1)),('ybed',own.bed,(0,1)),('ycrate',own.crate),('ystump',own.stump),('bus',cars.bus)): put(t)
+    for n,f in(('ygate_closed',own.gc),('ygate_open',own.go),('yldoor_closed',own.lc),('yldoor_open',own.lo)):
+        for i in mk_(n,f,(0,1)): i.name=n+'_'+'HV'[int(i.name[-1])]; L.append(i)
+    G0,G1,Y,EA,ST=farm.G0,farm.G1,farm.Y,farm.EA,farm.ST; w=farm.wheat
+    for n,f in(('wheat0',w(1,.15,G0,n=60)),('wheat1',w(2,.58,G1,n=80)),('wheat2',w(3,.60,G1,n=80)),('wheat3',w(4,.86,Y,EA,80,.16)),('wheat4',w(5,.84,Y,EA,80,.18)),('wheat5',w(6,.13,ST,n=70,lean=.05))): put((n,f))
+    SG={**country.SG,**places.SG,**open_.SG2,**harrowby.SG3}
+    for n,q in SG.items(): put((n,country.post(q,1)))
+    import civic
+    for k in('services','diy','hospital','holiday','army','scrap','stores3','cafe3','pub3','surgery3','school3','stores2','cafe2','pub2','depot2'): put(('sign_'+k,civic.fascia(k)))
+    L+=[places.vroof(),places.vgable(),places.vverge(),build.gable('stone',8,0),build.gable('stone',8,1),build.chimney('stone')]
     got={i.name for i in L}; print('not made here:',sorted(want-got)[:80])
     vb=b'';ib=b'';out={}
     for it in L:
         if not it.F: continue
-        if it.name not in want and not it.name.startswith(('wall_','trim_','front_closed','door_closed','hatch','saloon','estate','van','wreck','tuft','long')): continue
+        if it.name not in want and not it.name.startswith(('wall_','trim_','tuft','long')): continue
         v,i,n,c,bb=pack(it); out[it.name]=[len(vb),n,len(ib),c,bb]; vb+=v; ib+=i+(b'\0\0' if len(i)%4 else b'')
     off=len(vb); W_=dict(stone=lambda:brickmat('#8b8472','#776f5f','#5f594c',.46,.19),tin=lambda:mat('#5f6f73','grime','#4e5b5e',1.2),van=lambda:mat('#b9b5a4','grime','#9c9785',.8)); paper={n:PAR[(W_[n]() if n in W_ else build.WM(n)).name] for n in EXT+INT+list(W_)}; z=base64.b64encode(gzip.compress(vb+ib,9,mtime=0)).decode(); json.dump(dict(scale=SC,paper=paper,mats=TAB,ib=off,items=out,z=z),open(sys.argv[2],'w'),separators=(',',':'))
     print(len(out),'models',len(TAB),'materials',len(vb)/1e6,'MB verts',len(ib)/1e6,'MB idx',len(z)/1e6,'MB file'); print(sorted(((v[3]//3,k) for k,v in out.items()),reverse=True)[:24])

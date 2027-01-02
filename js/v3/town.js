@@ -1,29 +1,42 @@
-// The same town plan as the overhead game, with real shapes standing in it instead of pictures.
-import { World, G, W, H, FH, CARCOL } from '../world.js';
-export { W, H, FH, G };
-export class Town extends World {
-  finish() { super.outskirts(); this.outskirts = () => { }; this.keep = { S: this.S.slice(), GL: this.GL.slice(), D: this.D.slice() }; super.finish(); }
-  roomId(f, x, y) { return x < 0 || y < 0 || x >= W || y >= H ? -1 : this.roomAt[f][y * W + x]; }
-  /* every shape to draw: { n, x, y, z, rot, fx, fy, a, b, t, near } */
-  shapes(M, [X0, Y0, X1, Y1]) {
-    const L = [], ext = new Map(), paper = n => M.paper[n] ?? M.paper.brick, inn = o => o.x >= X0 && o.x <= X1 && o.y >= Y0 && o.y <= Y1, S = this.keep.S.filter(inn), wall = /^w_(\w+?)_(plain|win|door|shop)_([HV])$/, miss = new Set();
-    const put = (n, x, y, z, o = {}) => { if (!M.items[n]) { miss.add(n); return; } L.push({ n, x, y, z, rot: 0, fx: 1, fy: 1, a: 0, b: 0, t: null, ...o }); };
-    for (const s of S) { const m = wall.exec(s.n); if (!m) continue; const f = s.z > 1 ? 1 : 0; if (this.roomId(f, s.x, s.y) < 0) ext.set(s.g + ',' + f, m[1]); }
-    for (const s of S) {
-      const m = wall.exec(s.n), h = this.houses.find(q => q.id === s.g); if (/^cap_/.test(s.n)) continue;
-      if (m) { const f = s.z > 1 ? 1 : 0, v = m[3] === 'V', b = this.roomId(f, s.x, s.y), a = v ? this.roomId(f, s.x - 1, s.y) : this.roomId(f, s.x, s.y - 1), e = ext.get(s.g + ',' + f) || m[1], k = m[2], of = i => i < 0 ? e : this.rooms[i].wall, flip = v ? { fx: -1 } : { fy: -1 };
-        put(`wall_${k}_${m[3]}`, s.x, s.y, s.z, { a: paper(of(b)), b: paper(of(a)) }); if (k !== 'shop') { if (b >= 0) put(`trim_in_${k}_${m[3]}`, s.x, s.y, s.z, { near: 2 }); else if (k !== 'door') put(`trim_out_${k}_${m[3]}`, s.x, s.y, s.z); if (a >= 0) put(`trim_in_${k}_${m[3]}`, s.x, s.y, s.z, { near: 2, ...flip }); else if (k !== 'door') put(`trim_out_${k}_${m[3]}`, s.x, s.y, s.z, flip); } continue; }
-      const in_ = this.roomId(s.z > 1 ? 1 : 0, Math.floor(s.x), Math.floor(s.y)) >= 0 && s.g >= 0 && s.z < 4, small = /^(tuft|long|fern|fl[ABC]|ball|litter)/.test(s.n); put(s.n, s.x, s.y, s.z, { t: s.t, near: in_ ? 1 : small ? 3 : 0 });
+// What stands where, as shapes instead of pictures. Worked out a block at a time, as you come near it.
+import { G, W, H, FH, OUTER } from '../world.js'; import { FARE, STN, RW, RIVER, LINK } from '../plans.js';
+export { W, H, FH }; export const CELL = 16, WZ = -.9; const WALL = /^w_(\w+?)_(plain|win|door|shop)_([HV])$/, off = o => Math.floor((o + 64) / CELL);
+export class Blocks {
+  constructor(world, M) {
+    this.w = world; this.M = M; this.S = new Map(); this.GL = new Map(); this.D = new Map(); this.done = new Map(); this.miss = new Set(); this.ext = new Map(); this.hs = new Map(world.houses.map(h => [h.id, h])); const put = (m, o) => { const k = off(o.x) + ',' + off(o.y); let l = m.get(k); if (!l) m.set(k, l = []); l.push(o); };
+    for (const o of world.keep.S) { if (o.n.startsWith('cap_')) continue; put(this.S, o); const m = WALL.exec(o.n); if (m) { const f = o.z > 1 ? 1 : 0; if (this.room(f, o.x, o.y) < 0) this.ext.set(o.g + ',' + f, m[1]); } } for (const o of world.keep.GL) put(this.GL, o); for (const o of world.keep.D) put(this.D, o);
+    this.gone = new Set(); this.up = new Map(); for (const [x, y] of world.floors) { const k = off(x) + ',' + off(y); (this.up.get(k) || this.up.set(k, []).get(k)).push([x, y]); } const bucket = (L, at) => { const m = new Map(); for (const o of L) { const [x, y] = at(o), k = off(x) + ',' + off(y); (m.get(k) || m.set(k, []).get(k)).push(o); } return m; }; this.fl = bucket(world.floors, o => o); this.fa = bucket(world.flats, o => o); this.kb = bucket(world.kerbs, o => o);
+  }
+  room(f, x, y) { return x < 0 || y < 0 || x >= W || y >= H ? -1 : this.w.roomAt[f][y * W + x]; }
+  /* trees cut down and windows broken since: look at everything again */
+  refresh(felled) { this.gone = new Set((felled || []).map(t => t[0].toFixed(2) + ',' + t[1].toFixed(2))); this.done.clear(); }
+  shape(n, x, y, z, o) { const it = this.M.items[n]; if (!it) { this.miss.add(n); return null; } const b = it[4]; return { n, x, y, z, rot: 0, fx: 1, fy: 1, a: 0, b: 0, t: null, near: 0, ...o, r: Math.hypot(Math.max(-b[0], b[3]), Math.max(-b[1], b[4]), (b[5] - b[2]) / 2), cz: z + (b[5] + b[2]) / 2, big: 0 }; }
+  get(i, j) {
+    const k = i + ',' + j; let c = this.done.get(k); if (c) return c; const L = [], M = this.M, paper = n => M.paper[n] ?? M.paper.brick, put = (n, x, y, z, o) => { const q = this.shape(n, x, y, z, o); if (q) { q.big = q.r > .55; L.push(q); } };
+    for (const s of this.S.get(k) || []) {
+      const m = WALL.exec(s.n), h = s.g >= 0 ? this.hs.get(s.g) : null;
+      if (m) { const f = s.z > 1 ? 1 : 0, v = m[3] === 'V', b = this.room(f, s.x, s.y), a = v ? this.room(f, s.x - 1, s.y) : this.room(f, s.x, s.y - 1), e = this.ext.get(s.g + ',' + f) || m[1], K = m[2], of = i => i < 0 ? e : this.w.rooms[i].wall, flip = v ? { fx: -1 } : { fy: -1 };
+        put(`wall_${K}_${m[3]}`, s.x, s.y, s.z, { a: paper(of(b)), b: paper(of(a)) }); if (K !== 'shop') { if (b >= 0) put(`trim_in_${K}_${m[3]}`, s.x, s.y, s.z, { near: 2 }); else if (K !== 'door') put(`trim_out_${K}_${m[3]}`, s.x, s.y, s.z); if (a >= 0) put(`trim_in_${K}_${m[3]}`, s.x, s.y, s.z, { near: 2, ...flip }); else if (K !== 'door') put(`trim_out_${K}_${m[3]}`, s.x, s.y, s.z, flip); } continue; }
+      if (/^(oak|maple|birch|pine|apple)/.test(s.n) && this.gone.has(s.x.toFixed(2) + ',' + s.y.toFixed(2))) continue;
+      const wr = /^wreck([AB])_(\d)/.exec(s.n); if (wr) { (c ??= { cars: [] }).cars.push({ kind: wr[1] === 'A' ? 'hatch' : 'saloon', x: s.x, y: s.y, h: wr[2] * 45, hp: .12, glass: 0, s: 0 }); continue; }
+      const in_ = s.g >= 0 && s.z < 4 && this.room(s.z > 1 ? 1 : 0, Math.floor(s.x), Math.floor(s.y)) >= 0; put(s.n, s.x, s.y, s.z, { t: s.t, near: in_ ? 1 : /^(tuft|long|fern|fl[ABC]|ball|litter)/.test(s.n) ? 3 : 0 });
       // the overhead camera only ever saw two sides of a house. These are the other two
       if (/^roof_/.test(s.n)) put(s.n, s.x, s.y, s.z, s.n.endsWith('S') ? { fy: -1 } : { fx: -1 });
-      if (h && /^(gable|verge)_/.test(s.n)) { const E = h, alongX = s.n.startsWith('gable') ? s.n.endsWith('E') : s.n.endsWith('S'), o = s.n.startsWith('verge') ? .35 : 0; alongX ? put(s.n, E.x - o, s.y, s.z, { fx: -1 }) : put(s.n, s.x, E.y - o, s.z, { fy: -1 }); }
+      if (h && /^(gable|verge)_/.test(s.n)) { const gb = s.n[0] === 'g', x = gb ? s.n.endsWith('E') : s.n.endsWith('S'), o = gb ? 0 : .35; x ? put(s.n, h.x - o, s.y, s.z, { fx: -1 }) : put(s.n, s.x, h.y - o, s.z, { fy: -1 }); }
     }
-    for (const c of this.cars) if (inn(c) && M.items[c.kind]) put(c.kind, c.x, c.y, 0, { rot: c.d * Math.PI / 4, t: CARCOL[c.col] }); else if (inn(c)) put('saloon', c.x, c.y, 0, { rot: c.d * Math.PI / 4, t: CARCOL[c.col] });
-    if (miss.size) console.warn('no 3D shape for', [...miss].join(', ')); return { L, glass: this.keep.GL.filter(inn).filter(o => M.items[o.n]).map(o => ({ n: o.n, x: o.x, y: o.y, z: o.z, rot: 0, fx: 1, fy: 1, a: 0, b: 0 })) };
+    const broke = new Set(this.w.winList.filter(o => o.broken).map(o => o.x + ',' + o.y + ',' + o.f * FH + (o.ax === 'v' ? 'V' : 'H'))), GS = []; for (const o of this.GL.get(k) || []) if (!broke.has(o.x + ',' + o.y + ',' + o.z + o.n.slice(-1))) { const q = this.shape(o.n, o.x, o.y, o.z); if (q) { q.big = 1; GS.push(q); } }
+    c = { L, GS, cars: c?.cars || [], D: (this.D.get(k) || []).map(d => [d.n.slice(2), d.x, d.y, d.t, 1]) }; this.done.set(k, c); return c;
   }
-  floorMesh([X0, Y0, X1, Y1]) {
-    const g = this.groundArr, v = []; for (let i = 0; i < g.length; i += 18) if (g[i] >= X0 && g[i] <= X1 && g[i + 1] >= Y0 && g[i + 1] <= Y1) for (let k = 0; k < 3; k++) v.push(g[i + k * 6], g[i + k * 6 + 1], g[i + k * 6 + 2], g[i + k * 6 + 3]);
-    const q = (x, y, z) => v.push(x, y, z, 200, x + 1, y, z, 200, x + 1, y + 1, z, 200, x, y, z, 200, x + 1, y + 1, z, 200, x, y + 1, z, 200), up = new Set(this.floors.map(([x, y]) => x + ',' + y)), two = new Set(this.floors.map(f => f[3]));
-    for (let y = Math.max(0, Y0); y < Y1; y++) for (let x = Math.max(0, X0); x < X1; x++) { if (up.has(x + ',' + y)) q(x, y, 2.47); const r = this.roomId(0, x, y); if (r < 0) continue; const t = this.houses.find(h => x >= h.x && y >= h.y && x < h.x + h.w && y < h.y + h.d)?.top; if (t) q(x, y, t - .02); } return new Float32Array(v);
+  /* the ground in one block: runs of the same kind of ground become one piece */
+  ground(i, j) {
+    const v = [], w = this.w, k = i + ',' + j, q = (x, y, z, l, x1 = x + 1, y1 = y + 1) => v.push(x, y, z, l, x1, y, z, l, x1, y1, z, l, x, y, z, l, x1, y1, z, l, x, y1, z, l), X0 = Math.max(0, i * CELL - 64), Y0 = Math.max(0, j * CELL - 64), X1 = Math.min(W, (i + 1) * CELL - 64), Y1 = Math.min(H, (j + 1) * CELL - 64);
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1;) { const t = w.tile[y * W + x]; let e = x + 1; while (e < X1 && w.tile[y * W + e] === t) e++; q(x, y, t === G.water ? WZ : 0, t === G.water ? 99 : t, e); x = e; }
+    for (const [x, y, l] of this.fl.get(k) || []) { q(x, y, FH, l); q(x, y, FH - .03, 200); } for (const [x, y, l, , z] of this.fa.get(k) || []) q(x, y, z, l); const c = G.conc; for (const [x, y, s] of this.kb.get(k) || []) { if (s === 0) q(x, y - .14, .012, c, x + 1, y); if (s === 1) q(x, y, .012, c, x + 1, y + .14); if (s === 2) q(x - .14, y, .012, c, x, y + 1); if (s === 3) q(x, y, .012, c, x + .14, y + 1); }
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) { const r = this.room(0, x, y); if (r < 0) continue; const t = this.hs.get(w.rooms[r].bld)?.top; if (t) q(x, y, t - .02, 200); } return new Float32Array(v);
+  }
+  /* the land past the edge, and the river's banks */
+  rest() {
+    const v = [], q = (x, y, z, l, x1, y1) => v.push(x, y, z, l, x1, y, z, l, x1, y1, z, l, x, y, z, l, x1, y1, z, l, x, y1, z, l); for (const [x, y, l, x1] of this.w.outer) q(x, y, l === G.water ? WZ : 0, l === G.water ? 99 : l, x1 ?? x + 1, y + 1);
+    const face = (x0, y0, x1, y1, l) => v.push(x0, y0, 0, l, x1, y1, 0, l, x1, y1, WZ, l, x0, y0, 0, l, x1, y1, WZ, l, x0, y0, WZ, l); for (const y of RIVER) face(-OUTER, y, W + OUTER, y, 97); for (const x of [FARE + 83, STN + RW + 2, STN - 2, 2, LINK + RW + 1, LINK - 1]) face(x, RIVER[0], x, RIVER[1], 98); return new Float32Array(v);
   }
 }
