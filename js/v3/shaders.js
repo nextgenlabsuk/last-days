@@ -129,10 +129,39 @@ export const PVS = HEAD + `
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; uniform float uPx; out vec4 vC; void main(){ vC=aC; gl_Position=uVP*vec4(aP.xyz,1.); gl_PointSize=max(1.,aP.w*uPx/gl_Position.w); }`;
 export const PFS = `#version 300 es
 precision highp float; in vec4 vC; out vec4 o; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; o=vC.a<0.?vec4(vC.rgb*pow(1.-r,2.2),0.):vec4(vC.rgb*vC.a*(1.-r*r),vC.a*(1.-r*r)); }`;
+/* ---- people close up: photographed skin, worn clothes, survivor gear and proper rot. Only people have uWear */
+const put = (s, a, b) => { if (!s.includes(a)) throw new Error('a shader this view borrows has changed'); return s.replace(a, () => b); };
+const closeV = v => { if (!v.includes('uMorph')) return v; v = put(v, 'abs(vR.x)<.10&&vM<3){', 'abs(vR.x)<.10&&(vM<3||vL==254)){');
+  v = put(v, 'out vec3 vR,', 'uniform mat4 uArmM; uniform float uArmOn; out vec2 vArm; out vec3 vR,'); v = put(v, 'vP=p;', 'if(uArmOn>.5){ p=(uArmM*vec4(p,1.)).xyz; n=mat3(uArmM)*n; vN=n; } vP=p; vArm=vec2(0.); for(int i=0;i<4;i++){ uint b=aB[i]; if((b>4u&&b<8u)||(b>10u&&b<14u)){ vArm.x+=aW[i]; if(b!=5u&&b!=11u) vArm.y+=aW[i]; } }');
+  return put(v, 'vec3 p=(vec4(q,1.)*B)', `if(vL==254&&vM>11&&uCoat.x>0.&&vR.z>uEye.z*uCoat.y-.01) q+=aN.xyz*uCoat.z*1.5;
+  vec3 p=(vec4(q,1.)*B)`); };
+const closeF = f => { if (!f.includes('uWear')) return f; f = put(f, 'uniform sampler2DArray uWear;', `uniform sampler2DArray uWear; uniform float uSkinL, uGrime; in vec2 vArm;
+float pore(vec2 u){ return dot(texture(uWear,vec3(u.x,1.-u.y,uSkinL)).rgb,vec3(.3,.5,.2)); }`);
+  f = put(f, 'if(dot(n,V)<0.) n=-n; float px=', `if(dot(n,V)<0.) n=-n; vec3 ph=vec3(1.); bool pic=uSkinL>0.&&vL==255&&vM==1&&vU.x+vU.y>.004;
+  if(uSkinL>0.){ vec2 ux=dFdx(vU), uy=dFdy(vU); vec3 d1=dFdx(vP), d2=dFdy(vP), c0=texture(uWear,vec3(vU.x,1.-vU.y,uSkinL)).rgb; if(pic){ ph=c0*2.; float h0=dot(c0,vec3(.3,.5,.2)); vec3 r1=cross(d2,n), r2=cross(n,d1); float dt=dot(d1,r1); vec3 g=sign(dt)*((pore(vU+ux)-h0)*r1+(pore(vU+uy)-h0)*r2); n=normalize(abs(dt)*n-g*mix(.006,.016,uKind.x)); } }
+  float px=`);
+  f = put(f, 'a=uPal[0]*vec3(.90,.865,.84);', 'a=uPal[0]*vec3(.90,.865,.84)*(pic?mix(vec3(dot(ph,vec3(.33))),ph,.55):vec3(1.)); if(uSkinL>0.) a=mix(a,vec3(dot(a,vec3(.3,.59,.11)))*vec3(1.06,1.,.93),.22); float soft=pic?.35:1.;');
+  f = put(f, 'dead(uPal[0],vR,seed),smoothstep(.45,.95,zed))', 'dead(uPal[0],vR,seed)*(pic?vec3(.35+1.05*dot(ph,vec3(.33))):vec3(1.)),smoothstep(.45,.95,zed))');
+  f = put(f, 'vec3(.55,.42,.42),zed),lip)', 'vec3(.55,.42,.42),zed),lip*soft)'); f = put(f, 'a*=1.-.34*old*ell(', 'a*=1.-.34*soft*old*ell('); f = put(f, 'a*=1.-.15*old*smoothstep(', 'a*=1.-.15*soft*old*smoothstep('); f = put(f, 'a*=1.-(.10+.30*old)*ell(', 'a*=1.-(.10+.30*old)*soft*ell('); f = put(f, '.9)*.42*lv*fair)', '.9)*.42*lv*fair*soft)'); f = put(f, '.8)*.36*lv*fair)', '.8)*.36*lv*fair*soft)');
+  f = put(f, '} else if(m>8){', `} else if(vL==254){ float f=fract(seed*9.13), wv=vn(vec2((vR.x+vR.y)*420.,vR.z*420.)), wear=n3(vR*19.+seed), big=n3(vR*6.+seed*2.);
+    if(m==12){ a=vec3(.60,.55,.46); float b=fract(vR.x*46.+vR.z*8.); a*=mix(1.,.62+.45*smoothstep(0.,.16,b),fine); a=mix(a,vec3(.26,.045,.03),smoothstep(.56,.68,big+.12*wear)*.85); }
+    else if(m==13){ a=f<.35?vec3(.27,.275,.17):f<.65?vec3(.44,.365,.245):f<.80?vec3(.15,.155,.16):vec3(.33,.32,.30); a*=mix(1.,.72+.55*wv,fine); a*=mix(.70,1.25,wear); a=mix(a,a*1.5+.02,smoothstep(.62,.80,wear)*.35); }
+    else { a=m==14?vec3(.27,.155,.088):vec3(.125,.118,.110); float cr=abs(n3(vR*vec3(46.,46.,60.)+seed)-.5); a*=mix(.72,1.2,wear); a=mix(a*1.9+.015,a,smoothstep(.0,.045,cr)*.5+.5); gloss=.16+.20*wear; }
+    a*=mix(.80,1.06,big); n=normalize(n+(vec3(vn(vR.yz*90.),vn(vR.xz*90.+7.),vn(vR.xy*90.+3.))-.5)*.20*fine); if(zed>.5) a*=.72;
+  } else if(m>8){`);
+  f = put(f, 'c+=(uSky*L.a+L.rgb)*rim*.10*ao;', 'c+=a*ao*(uSky*L.a*(.42+.30*max(n.z,0.))+L.rgb*.30)+(uSky*L.a+L.rgb)*rim*.13*ao;');
+  return put(f, 'float ao=mix(.38,1.,smoothstep(.05,.95,vAO))', `if(uGrime>0.&&(m<9||vL==254)){ // months without a washing machine: dust in the folds, mud at the bottom, black hands
+    float g=uGrime*(1.-.35*zed), big=n3(vR*5.+seed*1.7), mid=n3(vR*17.+seed*4.1), fin=n3(vR*61.+seed), ax=abs(vR.x), up=smoothstep(uEye.z*.50,.02,vR.z), hands=smoothstep(.42,.66,ax)*float(m==1), fold=smoothstep(.95,.35,vAO);
+    float k=smoothstep(.72-.34*g,.90-.20*g,big*.55+mid*.45+.16*up+.16*hands+.14*fold+.10*(fin-.5)); vec3 mud=mix(vec3(.17,.128,.085),vec3(.30,.25,.18),fin);
+    if(m>2||vL==254){ float l=dot(a,vec3(.3,.59,.11)); a=mix(a,vec3(l)*vec3(1.02,.96,.86),.30*g); a=a*(1.-.10*g)+vec3(.022,.019,.014)*g; } a=mix(a,mud*mix(1.,dot(a,vec3(.33))*3.2,.35),k*(m==1||m==2?.42:.60)*g); gloss*=1.-.6*k;
+    if(m>2&&m<6&&zed<.5){ float s=smoothstep(.72,.80,n3(vR*9.+seed*8.)*.7+fin*.3)*step(.45,fract(seed*6.7)); a=mix(a,vec3(.17,.050,.034),s*.55*g); } }
+  if(pic&&zed>.5){ // skin that has split and slipped
+    float s=n3(vR*vec3(13.,13.,10.)+seed*6.3), e=n3(vR*58.+seed), k=smoothstep(.615,.640,s+.05*(e-.5)); vec3 fl=mix(vec3(.17,.020,.016),vec3(.30,.085,.055),smoothstep(.35,.7,e)); fl=mix(fl,vec3(.42,.36,.27),smoothstep(.72,.76,s)); a=mix(a*(1.-.5*smoothstep(.575,.62,s)),fl,k*.92); gloss=max(gloss,k*.55); n=normalize(n+(vec3(e,n3(vR*58.+9.),n3(vR*58.+17.))-.5)*.7*k); }
+  float ao=mix(.38,1.,smoothstep(.05,.95,vAO))`); };
 /* the overhead game's people, cars and animals, redrawn for a free camera */
-export const freeVert = v => { const a = v.indexOf('vec2 s=vec2((p.x-p.y)*64.'); if (a < 0) throw new Error('a shader this view borrows has changed'); return v.slice(0, a).replace(COMMON, HEAD) + 'gl_Position=uVP*vec4(p,1.); }'; };
-export const freeFrag = f => { if (!f.includes(LIGHT)) throw new Error('a shader this view borrows has changed'); return f.replace(COMMON, HEAD).replace(LIGHT, LIT + '\nuniform float uHead;')
-  .replace(/smoothstep\(-\.1,\.4,q\.z\+\.12-texture\(uShadow[^;]*?\)\.r\*10\.\)/, 'sunAt(q,n)').replace(/float S=texture\(uShadow,[^;]*?\)\.r\*10\., sh=smoothstep\(-\.3,\.2,w\.z\+\.1-S\)/, 'float sh=sunAt(w,n)').replace(/void main\(\)\{/, 'void main(){ setview(vP);' + (f.includes('uEye') ? ' if(uHead>.5&&vR.z>uEye.z-.20&&abs(vR.x)<.17) discard;' : '')).replace(/o=vec4\((c|lit),1\.\);(\s*\})\s*$/, 'o=vec4(finish($1,vP),1.);$2'); };
+export const freeVert = v => { const a = v.indexOf('vec2 s=vec2((p.x-p.y)*64.'); if (a < 0) throw new Error('a shader this view borrows has changed'); return closeV(v.slice(0, a)).replace(COMMON, HEAD) + 'gl_Position=uVP*vec4(p,1.); }'; };
+export const freeFrag = f => { if (!f.includes(LIGHT)) throw new Error('a shader this view borrows has changed'); return closeF(f).replace(COMMON, HEAD).replace(LIGHT, LIT + '\nuniform float uHead;')
+  .replace(/smoothstep\(-\.1,\.4,q\.z\+\.12-texture\(uShadow[^;]*?\)\.r\*10\.\)/, 'sunAt(q,n)').replace(/float S=texture\(uShadow,[^;]*?\)\.r\*10\., sh=smoothstep\(-\.3,\.2,w\.z\+\.1-S\)/, 'float sh=sunAt(w,n)').replace(/void main\(\)\{/, 'void main(){ setview(vP);' + (f.includes('uEye') ? ' if(uHead>.5){ if(uHead>1.5&&uHead<2.5){ if(vArm.y<.30) discard; } else if((vR.z>uEye.z-.30&&vArm.x<.5)||(uHead>2.5&&vArm.x>=.5)) discard; }' : '')).replace(/o=vec4\((c|lit),1\.\);(\s*\})\s*$/, 'o=vec4(finish($1,vP),1.);$2'); };
 /* ---- after the picture is drawn: contact shadows, glow, light shafts and the final grade */
 const WX = `float hs(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 weather(vec3 c, vec2 u, float z){ if(uRain>.02) for(int i=0;i<3;i++){ float k=1.+float(i)*.8; vec2 q=vec2(u.x*uAsp+u.y*.05,u.y)*vec2(46.,2.6)*k; q.y+=uTime*(5.5-float(i)); float id=hs(floor(vec2(q.x,0.))+float(i)*7.); q.y+=id*9.; vec2 f=fract(q); float a=step(.62,hs(floor(q)+3.))*smoothstep(.10,.0,abs(f.x-.5))*smoothstep(0.,.3,f.y)*smoothstep(1.,.5,f.y); c+=uSkyC*a*.28*uRain*step(3.*k,z); }

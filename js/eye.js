@@ -1,6 +1,6 @@
 // Living in the town at eye level. The rules, the people and everything you can do are the overhead game's own;
 // this file only holds the camera, turns "forwards" into the right direction, and hands what would be drawn to js/v3.
-import { View, BEST } from './v3/view.js'; import { Renderer, MODE } from './render.js'; import { W, FH } from './world.js'; import { stature } from './figures.js';
+import { View, BEST } from './v3/view.js'; import { Close } from './v3/people.js'; import { Renderer, MODE } from './render.js'; import { W, FH } from './world.js'; import { stature } from './figures.js';
 const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), D = 57.2958, diff = (a, b) => ((a - b) % 360 + 540) % 360 - 180, ease = (k, s) => 1 - Math.exp(-k * s);
 export const NAMES = ['Overhead', 'Third person', 'First person'];
 export class Eye {
@@ -8,11 +8,11 @@ export class Eye {
   get on() { return this.mode > 0 && !!this.V?.world && this.live(); }
   get first() { const p = this.hero.p; return this.mode === 2 && this.hero.on && p && !p.wheel && !p.off && !this.hero.lying && p.anim !== 'sleep' && p.anim !== 'dead' && !(p.held > 0 && p.floor); }
   async set(m) {
-    if (m && !this.V) { if (this.busy) return; this.busy = 1; try { const V = new View(this.R(), matchMedia('(pointer: coarse)').matches); await V.load(t => this.say(t)); this.V = V; } catch (e) { console.error(e); this.say('The 3D view could not start: ' + e.message); this.busy = 0; return; } this.busy = 0; }
+    if (m && !this.V) { if (this.busy) return; this.busy = 1; try { const V = new View(this.R(), matchMedia('(pointer: coarse)').matches); await V.load(t => this.say(t)); this.V = V; V.close = new Close(this.R().fig, V.small); V.close.load().catch(e => console.warn('close-up people', e)); } catch (e) { console.error(e); this.say('The 3D view could not start: ' + e.message); this.busy = 0; return; } this.busy = 0; }
     const was = this.mode; this.mode = m; this.store.set('eye', m); if (m && !was) { const b = this.subject(); if (b) { this.yaw = b.face / D; this.pitch = -.08; } this.names = null; } document.body.classList.toggle('eye', m > 0); this.changed?.();
   }
   /* borrow or give back the graphics, when the overhead view is needed for a moment (menus, making a character) */
-  swap(on) { const V = this.V; if (!V || on === !!V.mine) return; if (on) { V.claim(); if (V.world !== this.world()) { V.town(this.world()); V.refresh(this.sim().ob?.felled); this.own = []; this.again?.(); } } else { V.release(); document.exitPointerLock?.(); } }
+  swap(on) { const V = this.V; if (!V || on === !!V.mine) return; if (on) { V.claim(); if (V.world !== this.world()) { V.town(this.world()); V.refresh(this.sim().ob?.felled); this.own = []; this.again?.(); } } else { V.release(); this.R().fig.fp = false; document.exitPointerLock?.(); } }
   ready() { const w = this.world(); if (this.mode && this.V && this.V.world !== w) { this.V.claim(); this.V.town(w); this.V.refresh(this.sim().ob?.felled); this.own = []; this.again?.(); } return this.on; }
   quality() { this.gfx = (this.gfx + 2) % 3; this.chose = true; this.store.set('gfx3', this.gfx); this.V && (this.V.scale = 1); return ['Fast', 'Good', 'Best'][this.gfx]; }
   turn(dx, dy, k) { const p = this.hero.p, z = this.hero.on && p?.aiming ? .55 : 1; this.yaw += dx * k * z; this.pitch = clamp(this.pitch - dy * k * z, -1.25, 1.1); this.idle = 0; }
@@ -68,7 +68,7 @@ export class Eye {
   draw(env, got, raw, dt) {
     const V = this.V; V.gfx = this.gfx; this.pace(raw); this.place(dt); const p = this.cam.p, O = env.over ?? 0, u = Math.max(0, p[2] - 1), z = V.B.room(p[2] > FH ? 1 : 0, Math.floor(p[0]), Math.floor(p[1])) >= 0; V.roofed = z;
     /* the air: clear at noon, thick in fog, close at night */
-    const e = { ...env, haze: .0092 + .030 * (env.fog || 0) + .006 * (env.rain || 0) + .004 * env.night + .014 * (env.fall || 0), sun: env.sun.map(v => v * .90), sky: env.sky.map(v => v * .90 + .012 * env.night), bounce: env.bounce.map(v => v * .95) }; V.frame(this.cam, this.at, e, got, this.hero.on ? this.hero.p.id : null, this.first, dt);
+    const ob = this.sim().ob, e = { ...env, rough: ob?.started ? Math.max(.01, (this.sim().min - (ob.first?.infection ?? this.sim().min)) / 1440) : 0, haze: .0092 + .030 * (env.fog || 0) + .006 * (env.rain || 0) + .004 * env.night + .014 * (env.fall || 0), sun: env.sun.map(v => v * .90), sky: env.sky.map(v => v * .90 + .012 * env.night), bounce: env.bounce.map(v => v * .95) }; this.R().fig.fp = this.first; V.frame(this.cam, this.at, e, got, this.hero.on ? this.hero.p.id : null, this.first, dt);
   }
   /* keep it smooth: fewer pixels first, then a simpler picture, unless you picked one yourself */
   pace(dt) { if (dt > .5 || document.hidden || window.__test) return; this.acc += dt; this.n++; if (this.acc < .8) return; const fps = this.fps = this.n / this.acc, V = this.V; this.acc = this.n = 0; if (fps < 27) this.slow++; else { this.slow = Math.max(0, this.slow - 1); if (fps > 56 && V.scale < 1 && !this.slow) V.scale = Math.min(1, V.scale + .05); } if (this.slow > 2) { this.slow = 0; if (V.scale > .62) V.scale -= .12; else if (this.gfx && !this.chose) { this.gfx--; V.scale = .9; } else V.scale = Math.max(.42, V.scale - .1); } }

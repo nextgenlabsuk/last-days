@@ -1,5 +1,6 @@
 node_modules/
 tools/bake/out/
-tools/bake/makehuman/
+tools/bake/makehuman
+tools/bake/mhc
 __pycache__/
 .DS_Store
