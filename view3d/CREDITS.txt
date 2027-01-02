@@ -1,0 +1,3 @@
+Photo textures: Poly Haven (polyhaven.com), all CC0 1.0 (public domain): free for any use, including games you sell. No credit required. Thank you anyway.
+red_brick, yellow_brick, clay_roof_tiles_03, roof_09, grey_roof_01, grey_plaster_02, painted_plaster_wall, oak_veneer_01, rough_wood, bark_brown_02, cotton_jersey, brushed_concrete, asphalt_04, concrete_pavement, concrete_pavers_02, pavement_03, leafy_grass, forrest_ground_01, gravel_floor_02, brown_mud_02, wood_floor, dark_wooden_planks
+Fetched from the CC0 copies at github.com/zuujis-cc0. Leaves are drawn by our own script.

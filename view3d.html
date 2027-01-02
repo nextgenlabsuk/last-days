@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Alder Road at eye level</title>
+<meta name="claude:search" content="A playable third and first person test of The Alder Road Outbreak, a zombie survival game. Walk a real 3D street of British houses and gardens, go indoors and upstairs, and fight or sneak past the dead with a bat or pistol. Works with touch, mouse and keyboard, or an Xbox controller.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Barlow;font-weight:500;src:url(art/barlow-500.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(art/barlow-condensed-600.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(art/barlow-condensed-700.woff2)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#15181a;color:#efece3;font:500 16px/1.4 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #e8b23a;outline-offset:2px}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(8,10,10,.42))}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(120,10,6,.05) 30%,rgba(120,10,6,.75))}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;opacity:.55;box-shadow:0 0 3px #000;pointer-events:none}
+#cross.aim{width:18px;height:18px;margin:-9px;background:none;border:2px solid #fff;opacity:.85}
+#hud{position:fixed;left:18px;bottom:16px;width:190px;pointer-events:none;text-shadow:0 1px 3px #000}
+#hud div{height:7px;margin-top:6px;border-radius:4px;background:rgba(10,12,12,.55);overflow:hidden}
+#hud i{display:block;height:100%;width:100%;transform-origin:left;background:#b8402f}#hud div+div i{background:#d9d3c0}
+#gun{font:600 22px/1 "Barlow Condensed",sans-serif}
+#top{position:fixed;left:18px;top:12px;font-size:14px;opacity:.85;text-shadow:0 1px 3px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+#tip{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);padding:8px 14px;border-radius:6px;background:rgba(14,17,17,.72);white-space:nowrap;pointer-events:none}
+#tip:empty{display:none}
+.t{display:none;position:fixed;width:62px;height:62px;border-radius:50%;background:rgba(18,22,22,.5);border:2px solid rgba(239,236,227,.35);font:600 15px/1 "Barlow Condensed",sans-serif;padding:0;touch-action:none}
+.t.on{background:rgba(232,178,58,.75);color:#15181a}
+body.touch .t{display:block}body.touch #hud{top:36px;bottom:auto;width:130px}body.idle #hud,body.idle #top,body.idle #tip,body.idle #cross,body.idle .t{display:none}
+#bhit{right:22px;bottom:96px;width:82px;height:82px;font-size:19px}#baim{right:116px;bottom:84px}#bact{right:28px;bottom:192px}#bvault{right:108px;bottom:158px}#bswap{right:22px;bottom:22px}#bsneak{right:96px;bottom:14px}
+#bview,#bopt{display:block;top:12px;width:auto;height:44px;border-radius:8px;padding:0 14px}#bview{right:16px}#bopt{right:132px}
+#stick{display:none;position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid rgba(239,236,227,.4);pointer-events:none}#stick i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:rgba(239,236,227,.55)}
+#menu{position:fixed;inset:0;display:grid;align-items:end;padding:26px;background:linear-gradient(to top,rgba(12,15,15,.94) 20%,rgba(12,15,15,.25) 80%),url(art/title.webp) center/cover}
+#menu.over,#menu.pause{background:linear-gradient(to top,rgba(12,15,15,.92),rgba(12,15,15,.35))}
+#menu>div{max-width:620px;width:100%}
+h1{font:700 clamp(40px,9vw,68px)/.95 "Barlow Condensed",sans-serif;margin:0 0 10px}p{margin:0 0 16px;max-width:52ch}
+#go{background:#e8b23a;color:#15181a;font:700 22px/1 "Barlow Condensed",sans-serif;padding:16px 30px;border-radius:6px;min-height:52px}#go:disabled{background:#4b4d48;color:#c9c5b8}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:20px 0 0;font-size:15px}dt{color:#e8b23a}dd{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="idle">
+<canvas id="cv"></canvas><div id="vig"></div><div id="hurt"></div><div id="cross"></div>
+<div id="top"></div><div id="hud"><span id="gun"></span><div><i id="hp"></i></div><div><i id="wind"></i></div></div><div id="tip" role="status"></div><div id="stick"><i></i></div>
+<button class="t" id="bhit">Hit</button><button class="t" id="baim">Aim</button><button class="t" id="bact">Door</button><button class="t" id="bvault">Climb</button><button class="t" id="bswap">Swap</button><button class="t" id="bsneak">Sneak</button><button class="t" id="bview">First person</button><button class="t" id="bopt">Sharp</button>
+<div id="menu"><div><h1 id="mt">Alder Road at eye level</h1><p id="mp">A test of the same town in third and first person. Houses are open, and the dead know it.</p><button id="go" disabled>Loading</button><dl id="keys"></dl></div></div>
+<script type="module" src="js/v3/main.js"></script>
+</body>
+</html>
