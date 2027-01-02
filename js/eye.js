@@ -1,10 +1,10 @@
 // Living in the town at eye level. The rules, the people and everything you can do are the overhead game's own;
 // this file only holds the camera, turns "forwards" into the right direction, and hands what would be drawn to js/v3.
-import { View, BEST } from './v3/view.js'; import { Close } from './v3/people.js'; import { Renderer, MODE } from './render.js'; import { W, FH } from './world.js'; import { stature } from './figures.js';
+import { View } from './v3/view.js'; import { Close } from './v3/people.js'; import { Renderer, MODE } from './render.js'; import { W, FH } from './world.js'; import { stature } from './figures.js';
 const hyp = Math.hypot, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), D = 57.2958, diff = (a, b) => ((a - b) % 360 + 540) % 360 - 180, ease = (k, s) => 1 - Math.exp(-k * s);
 export const NAMES = ['Overhead', 'Third person', 'First person'];
 export class Eye {
-  constructor(o) { Object.defineProperties(this, Object.getOwnPropertyDescriptors(o)); this.mode = 0; this.yaw = 0; this.pitch = -.08; this.dist = 2.7; this.side = 1; this.cam = { p: [0, 0, 2], f: [1, 0, 0], fov: 1.1 }; this.ez = 1.62; this.d = 2.7; this.kick = 0; this.at = [37, 30, 0]; this.slow = this.acc = this.n = 0; this.idle = 9; this.gfx = this.store.get('gfx3') ?? BEST; this.chose = this.store.get('gfx3') !== null; } // o: R(), world(), sim(), hero, store, say(text), subject(), sheet()
+  constructor(o) { Object.defineProperties(this, Object.getOwnPropertyDescriptors(o)); this.mode = 0; this.yaw = 0; this.pitch = -.08; this.dist = 2.7; this.side = 1; this.cam = { p: [0, 0, 2], f: [1, 0, 0], fov: 1.1 }; this.ez = 1.62; this.d = 2.7; this.kick = 0; this.at = [37, 30, 0]; this.slow = this.acc = this.n = 0; this.idle = 9; { const g = this.store.get('gfx3'); this.chose = g === 0 || g === 1 || g === 2; this.gfx = this.chose ? g : 0; } this.peak = null; this.good = 0; } // o: R(), world(), sim(), hero, store, say(text), subject(), sheet()
   get on() { return this.mode > 0 && !!this.V?.world && this.live(); }
   get first() { const p = this.hero.p; return this.mode === 2 && this.hero.on && p && !p.wheel && !p.off && !this.hero.lying && p.anim !== 'sleep' && p.anim !== 'dead' && !(p.held > 0 && p.floor); }
   async set(m) {
@@ -14,7 +14,11 @@ export class Eye {
   /* borrow or give back the graphics, when the overhead view is needed for a moment (menus, making a character) */
   swap(on) { const V = this.V; if (!V || on === !!V.mine) return; if (on) { V.claim(); if (V.world !== this.world()) { V.town(this.world()); V.refresh(this.sim().ob?.felled); this.own = []; this.again?.(); } } else { V.release(); this.R().fig.fp = false; document.exitPointerLock?.(); } }
   ready() { const w = this.world(); if (this.mode && this.V && this.V.world !== w) { this.V.claim(); this.V.town(w); this.V.refresh(this.sim().ob?.felled); this.own = []; this.again?.(); } return this.on; }
-  quality() { this.gfx = (this.gfx + 2) % 3; this.chose = true; this.store.set('gfx3', this.gfx); this.V && (this.V.scale = 1); return ['Fast', 'Good', 'Best'][this.gfx]; }
+  /* Auto, Fast, Good, Best, and round again */
+  quality() { if (!this.chose) { this.chose = true; this.gfx = 0; } else if (this.gfx < 2) this.gfx++; else { this.chose = false; this.gfx = 0; this.peak = null; } this.slow = this.good = 0; this.store.set('gfx3', this.chose ? this.gfx : 'auto'); this.V && (this.V.scale = 1); }
+  label() { return (this.chose ? '' : 'Auto: ') + ['Fast', 'Good', 'Best'][this.gfx] + (this.fps ? ' \u00b7 ' + Math.round(this.fps) : ''); }
+  /* how far Auto may climb: graphics built into the processor stop at Good, a proper card can go all the way */
+  limit() { if (this.peak !== null) return this.peak; let n = ''; try { const gl = this.R().gl, x = gl.getExtension('WEBGL_debug_renderer_info'); n = gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''; } catch { } return this.peak = /nvidia|geforce|rtx|gtx|radeon (rx|pro)|arc\W*(tm)?\W*a\d|apple m\d/i.test(n) ? 2 : 1; }
   turn(dx, dy, k) { const p = this.hero.p, z = this.hero.on && p?.aiming ? .55 : 1; this.yaw += dx * k * z; this.pitch = clamp(this.pitch - dy * k * z, -1.25, 1.1); this.idle = 0; }
   zoom(v) { this.dist = clamp(this.dist / v, 1.5, 6); }
   /* ---- before the rules run: what "forwards" means, and where the weapon points */
@@ -43,7 +47,7 @@ export class Eye {
     try { run(); } finally { Renderer.put = put; } for (const L of [this.crops, this.own]) for (const o of L || []) { if (hyp(o.x - this.at[0], o.y - this.at[1]) < 90) (got.I.get(o.n) || got.I.set(o.n, []).get(o.n)).push(o); } return got;
   }
   /* things that only change now and then: what you have built and planted */
-  mine(L) { this.own = L.map(q => { const o = this.V?.B?.shape(q.n, q.x, q.y, q.z || 0); if (o) o.big = o.r > .55; return o; }).filter(Boolean); }
+  mine(L) { if (this.V) { this.V.floors = new Set(L.filter(q => q.n.startsWith('yfound')).flatMap(q => [[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([a, b]) => Math.floor(q.x + a) + ',' + Math.floor(q.y + b)))); this.V.gAt = null; } this.own = L.map(q => { const o = this.V?.B?.shape(q.n, q.x, q.y, q.z || 0); if (o) o.big = o.r > .55; return o; }).filter(Boolean); }
   /* ---- the camera */
   place(dt) {
     const h = this.hero, b = this.subject(); this.kick *= Math.exp(-dt * 9); if (!b) return; if (!b.off || b.off.ride) { const c = b.wheel || b.seat_, t = c ? [c.x, c.y, c.up || 0] : [b.x, b.y, b.z || 0]; if (hyp(t[0] - this.at[0], t[1] - this.at[1]) > 6) this.at = t; else { const k = ease(c ? 40 : 28, dt); this.at = this.at.map((v, i) => v + (t[i] - v) * (i < 2 ? k : ease(14, dt))); } }
@@ -71,5 +75,5 @@ export class Eye {
     const ob = this.sim().ob, e = { ...env, rough: ob?.started ? Math.max(.01, (this.sim().min - (ob.first?.infection ?? this.sim().min)) / 1440) : 0, haze: .0092 + .030 * (env.fog || 0) + .006 * (env.rain || 0) + .004 * env.night + .014 * (env.fall || 0), sun: env.sun.map(v => v * .90), sky: env.sky.map(v => v * .90 + .012 * env.night), bounce: env.bounce.map(v => v * .95) }; this.R().fig.fp = this.first; V.frame(this.cam, this.at, e, got, this.hero.on ? this.hero.p.id : null, this.first, dt);
   }
   /* keep it smooth: fewer pixels first, then a simpler picture, unless you picked one yourself */
-  pace(dt) { if (dt > .5 || document.hidden || window.__test) return; this.acc += dt; this.n++; if (this.acc < .8) return; const fps = this.fps = this.n / this.acc, V = this.V; this.acc = this.n = 0; if (fps < 27) this.slow++; else { this.slow = Math.max(0, this.slow - 1); if (fps > 56 && V.scale < 1 && !this.slow) V.scale = Math.min(1, V.scale + .05); } if (this.slow > 2) { this.slow = 0; if (V.scale > .62) V.scale -= .12; else if (this.gfx && !this.chose) { this.gfx--; V.scale = .9; } else V.scale = Math.max(.42, V.scale - .1); } }
+  pace(dt) { if (dt > .5 || document.hidden || window.__test) return; this.acc += dt; this.n++; if (this.acc < 1) return; const fps = this.fps = this.n / this.acc, V = this.V; this.acc = this.n = 0; this.tell(); if (!this.chose && fps > 54 && V.scale >= 1 && this.gfx < this.limit()) { if (++this.good > 7) { this.good = 0; this.gfx++; this.rose = 12; return; } } else this.good = Math.max(0, this.good - 2); if (this.rose > 0) this.rose--; if (!this.chose && this.rose > 0 && fps < 45 && this.gfx) { this.gfx--; this.peak = this.gfx; this.rose = 0; this.slow = 0; return; } if (fps < 29) this.slow++; else { this.slow = Math.max(0, this.slow - 1); if (fps > 52 && V.scale < 1 && !this.slow) V.scale = Math.min(1, V.scale + .05); } if (this.slow > 2) { this.slow = 0; if (V.scale > .62) V.scale -= .12; else if (this.gfx && !this.chose) { this.gfx--; this.peak = this.gfx; V.scale = .9; } else V.scale = Math.max(.42, V.scale - .1); } }
 }

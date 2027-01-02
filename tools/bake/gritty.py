@@ -128,7 +128,7 @@ def make_body(i):
         m=a.max()+1; P,Nn,Ww=(av(X[pv],a,m)[a[f2]] for X in(p.V,n,PW)); Nn/=np.maximum(np.linalg.norm(Nn,axis=1,keepdims=True),1e-6); U=av(TUV[pt],c2,len(f2)); f=c2[tr]; ok=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2])
         return [P,Nn,Ww,None,np.ones(len(f2),int),np.where(tile[f2]=='eye',253,255),U],[f[ok&s] for s in show]
     def suit(o,c1,c2,hi):
-        a=cloth(p,WEAR[i][o][0],k,.0035); b_=cloth(p,WEAR[i][o][1],k,.002); L=[cluster(a,c1,90 if hi else 13),cluster(b_,c2,50 if hi else 8)]
+        a=cloth(p,WEAR[i][o][0],k,.0035); b_=cloth(p,WEAR[i][o][1],k,.002); L=[cluster(a,c1,90 if hi>0 else 9 if hi==0 else 2),cluster(b_,c2,50 if hi>0 else 6 if hi==0 else 2)]
         if WEAR[i][o][2]:
             p.L=[]; hem=np.minimum.reduce([p.zt-0.0,.46-p.arm,.24-p.nk,np.where(p.hd>.45,-1.,1.)]); cutgarment(p,hem,mat('#b4b4b4','plain',None,1,.15,mid=5),.034,wr=.003,seed=i); zz=p.zh+(p.zn-p.zh)*.33; cutgarment(p,np.minimum(.030-np.abs(p.V[:,2]-zz),.46-p.arm),mat('#c9cdc6',mid=7),.037,wr=0); L+=flat(p.L)
         return join(L)
@@ -137,10 +137,10 @@ def make_body(i):
         M=cloth(p,h,k,.003)
         if h in('bob01','bob02'):
             e=p.eyeL; C=M[0][M[3]].mean(1); M[3]=M[3][~((C[:,1]<e[1]+.035)&(np.abs(C[:,0])<.064)&(C[:,2]<e[2]+.036+.012*np.sin(C[:,0]*140)))]; u_=np.unique(M[3]); mp=np.full(len(M[0]),-1); mp[u_]=np.arange(len(u_)); M=[mp[M[3]] if q==3 else M[q][u_] for q in range(7)]
-        return cluster(M,c1,60 if c1<.01 else 10) if len(M[0])>1500 else M
+        return cluster(M,c1,60 if c1<.01 else 7 if c1<.04 else 2) if len(M[0])>1500 or c1>.02 else M
     O=[suit(o,.0085,.006,1) for o in(0,1)]; G=gear(p,O,i in(9,10)); G={q:join(v) for q,v in G.items()}
-    hi=(skin(.0026,.0032,.0078),O,[lock(h,.0075) for h in LOCK[i]]); lo=(skin(.0075,.0100,.0180),[suit(o,.0240,.018,0) for o in(0,1)],[lock(h,.0160) for h in LOCK[i]])
-    return p,(hi,lo),G
+    hi=(skin(.0026,.0032,.0078),O,[lock(h,.0075) for h in LOCK[i]]); lo=(skin(.0105,.0150,.0250),[suit(o,.0360,.026,0) for o in(0,1)],[lock(h,.0230) for h in LOCK[i]]); far=(skin(.0330,.0500,.0600),[suit(o,.0850,.060,-1) for o in(0,1)],[lock(h,.0520) for h in LOCK[i]])
+    return p,(hi,lo,far),G
 blob=bytearray()
 def put(b):
     global blob; o=len(blob); blob+=b; blob+=b'\0'*(-len(blob)%4); return o
@@ -157,8 +157,8 @@ if __name__=='__main__':
             for f,M in zip(shows,O):
                 a=occl(M,join([[*sk[:3],f,*sk[4:]],M,Hs[0]])); V.append(pack(M,a)[0]); c=tris(np.concatenate([f,M[3]+nv])); R['o'].append([ni,c]); ni+=c; nv+=len(M[0])
             for M in Hs: a=occl(M,join([M,W0_])); V.append(pack(M,a)[0]); c=tris(M[3]+nv); R['h'].append([ni,c]); ni+=c; nv+=len(M[0])
-            for n,M in G.items():
-                M=cluster(M,.0035,9) if lv==0 and n in('mask','glove') else M if lv==0 else cluster(M,.018,9); a=np.full(len(M[0]),.92); V.append(pack(M,a)[0]); c=tris(M[3]+nv); R['g'][n]=[ni,c]; ni+=c; nv+=len(M[0])
+            for n,M in(G.items() if lv<2 else()):
+                M=cluster(M,.0035,9) if lv==0 and n in('mask','glove') else M if lv==0 else cluster(M,.026,5); a=np.full(len(M[0]),.92); V.append(pack(M,a)[0]); c=tris(M[3]+nv); R['g'][n]=[ni,c]; ni+=c; nv+=len(M[0])
             assert nv<65536,nv; B['lod'].append(dict(v=put(enc_v(b''.join(V))),n=nv,x=put(enc_i(np.concatenate(X))),c=ni,**R))
         J['body'].append(B); print(i,[(l['n'],l['c']//3) for l in B['lod']],{k:v[1]//3 for k,v in B['lod'][0]['g'].items()},len(blob),[l['o'][0][1]//3 for l in B['lod']],[h[1]//3 for l in B['lod'] for h in l['h']],flush=True)
     J['z']=base64.b64encode(gzip.compress(bytes(blob),9,mtime=0)).decode(); json.dump(J,open(OUT+'people.json','w'),separators=(',',':')); print(len(blob),os.path.getsize(OUT+'people.json')//1024,'KB')

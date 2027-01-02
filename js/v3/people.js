@@ -21,8 +21,9 @@ export class Close {
     if (p.hero) { const day = (k, t) => { if (d > t) L.push(k); }; day('glove', .15); day('belt', .4); day('wrap', 1); day('knee', 2); if (p.pack > 1 || d > 4) L.push('rig'); return L; }
     on('mask', 1, .5, 2); if (kid) return L; on('glove', 2, .75, 2); on('wrap', 3, .4, 3); if (p.yrs > 72) return L; on('belt', 4, .7, 2); on('knee', 5, .45, 4); on('rig', 6, .5, 5); return L;
   }
-  mesh(u, p, near) {
-    const gl = this.fig.gl, d = Math.hypot(p.x - this.cp[0], p.y - this.cp[1]), b = this.B[this.fig.B.indexOf(p.B)], r = this.rough(p), m = b && (near ? b[0] : d < 30 ? b[1] : null); gl.uniform1f(u.uGrime, clamp(r / 6, 0, 1) * .85 + (r > 0 ? .15 : 0));
-    const male = p.B.sex === 'male', age = p.yrs > 62 ? 2 : p.yrs > 36 ? 1 : 0; gl.uniform1f(u.uSkinL, m ? 21 + (male ? 0 : 4) + (p.dark ? 3 : age) : -1); if (!m) return this.fig.mesh(p.B.lod[1], p.id || 0, p.vest); let n = this.fig.mesh(m, p.id || 0, p.vest); for (const k of this.gear(p, r)) { const g = m.g[k]; if (g) { gl.drawElements(gl.TRIANGLES, g[1], gl.UNSIGNED_SHORT, g[0] * 2); n += g[1] / 3; } } return n;
+  low(p) { return this.B[this.fig.B.indexOf(p.B)]?.[2] || p.B.lod[1]; }
+  mesh(u, p) {
+    const gl = this.fig.gl, d = Math.hypot(p.x - this.cp[0], p.y - this.cp[1]), b = this.B[this.fig.B.indexOf(p.B)], r = this.rough(p), m = b && b[p.hero || d < [1.6, 4, 7][this.gfx] ? 0 : d < [7, 12, 18][this.gfx] ? 1 : 2]; gl.uniform1f(u.uGrime, clamp(r / 6, 0, 1) * .85 + (r > 0 ? .15 : 0));
+    const male = p.B.sex === 'male', age = p.yrs > 62 ? 2 : p.yrs > 36 ? 1 : 0; gl.uniform1f(u.uSkinL, m ? 21 + (male ? 0 : 4) + (p.dark ? 3 : age) : -1); if (!m) return this.fig.mesh(p.B.lod[1], p.id || 0, p.vest); let n = this.fig.mesh(m, p.id || 0, p.vest); if (m !== b[2]) for (const k of this.gear(p, r)) { const g = m.g[k]; if (g) { gl.drawElements(gl.TRIANGLES, g[1], gl.UNSIGNED_SHORT, g[0] * 2); n += g[1] / 3; } } return n;
   }
 }
